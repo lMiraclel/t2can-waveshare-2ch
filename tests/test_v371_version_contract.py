@@ -3,8 +3,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
-CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-VALIDATION = (ROOT / "VALIDATION.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf-8")
+VALIDATION = (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text(encoding="utf-8")
 
 
 assert '#define FW_VERSION "v3.28.3"' in INO

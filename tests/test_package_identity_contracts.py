@@ -79,8 +79,8 @@ class PackageIdentityContracts(unittest.TestCase):
 
         ROOT=Path(__file__).resolve().parents[1]
         ino=next(ROOT.glob('*.ino')).read_text(errors='ignore')
-        changelog=(ROOT/'CHANGELOG.md').read_text(errors='ignore')
-        validation=(ROOT/'VALIDATION.md').read_text(errors='ignore')
+        changelog=(ROOT/'docs/guides/FIRMWARE_CHANGELOG.md').read_text(errors='ignore')
+        validation=(ROOT/'docs/guides/FIRMWARE_VALIDATION.md').read_text(errors='ignore')
         html=(ROOT/'dashboard_source.html').read_text(errors='ignore')
 
         assert 'T2CAN_2027_FULL_BLEED' in html
@@ -122,8 +122,8 @@ class PackageIdentityContracts(unittest.TestCase):
         VARIANT = (ROOT / "mode_h_pure.h").read_text(encoding="utf-8")
         DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
         WEB = (ROOT / "web_api.h").read_text(encoding="utf-8")
-        CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-        VALIDATION = (ROOT / "VALIDATION.md").read_text(encoding="utf-8")
+        CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf-8")
+        VALIDATION = (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text(encoding="utf-8")
 
 
 

@@ -2,8 +2,8 @@ from pathlib import Path
 
 ROOT=Path(__file__).resolve().parents[1]
 ino=next(ROOT.glob('*.ino')).read_text(errors='ignore')
-changelog=(ROOT/'CHANGELOG.md').read_text(errors='ignore')
-validation=(ROOT/'VALIDATION.md').read_text(errors='ignore')
+changelog=(ROOT/'docs/guides/FIRMWARE_CHANGELOG.md').read_text(errors='ignore')
+validation=(ROOT/'docs/guides/FIRMWARE_VALIDATION.md').read_text(errors='ignore')
 html=(ROOT/'dashboard_source.html').read_text(errors='ignore')
 
 assert '#define FW_VERSION "v3.28.3"' in ino

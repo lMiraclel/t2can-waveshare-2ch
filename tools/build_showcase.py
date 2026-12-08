@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build the static showcase page (web/demo) from the shipped dashboard source.
+"""Build the static feature showcase pages in docs root from the shipped dashboard source.
 
 Feature titles, descriptions and ordering are extracted from
 `dashboard_source.html` / `zh-CN/dashboard_source_zh-CN.html`, so the published
@@ -13,7 +13,7 @@ import pathlib
 import re
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-OUT = ROOT / "web" / "demo"
+OUT = ROOT / "docs"
 
 GROUPS = ["driving", "lane", "r79", "body", "lab", "system"]
 GROUP_LABEL = {
@@ -268,8 +268,8 @@ footer a{{color:inherit}}
   <p class="tag">{tagline} · v{version}</p>
   <p class="sub">{sub}</p>
   <div class="cta">
-    <a class="btn p" href="../">{install}</a>
-    <a class="btn" href="dashboard.html">{demo}</a>
+    <a class="btn p" href="index.html">{install}</a>
+    <a class="btn" href="dashboard-demo.html">{demo}</a>
   </div>
 
   <h2>{features_h}</h2>
@@ -328,7 +328,7 @@ def main() -> None:
                             encoding="utf-8")).group(1)
     icons = theme_icons()
     OUT.mkdir(parents=True, exist_ok=True)
-    for lang, name in (("zh", "index.html"), ("en", "index-en.html")):
+    for lang, name in (("zh", "features.html"), ("en", "features-en.html")):
         rows = load_rows(lang)
         page = render(lang, version, rows, icons)
         (OUT / name).write_text(page, encoding="utf-8")

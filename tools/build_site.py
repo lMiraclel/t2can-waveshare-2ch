@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Assemble the GitHub Pages tree (web/) from the installer, showcase and demo.
+"""Assemble the GitHub Pages tree (docs/) from the installer, showcase and demo.
 
-`web/` is published to the `gh-pages` branch and is also served from the
+`docs/` is published to the `gh-pages` branch and is also served from the
 repository root of that branch, so every link here is relative:
-  /            installer (ESP Web Tools)
-  /demo/       feature showcase (index.html, index-en.html)
-  /demo/dashboard.html  offline dashboard mock
+  /             installer (ESP Web Tools)
+  /features.html, /features-en.html  feature showcase
+  /dashboard-demo.html  offline dashboard mock
 """
 from __future__ import annotations
 
@@ -15,8 +15,8 @@ import subprocess
 import sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-WEB = ROOT / "web"
-DEMO = WEB / "demo"
+WEB = ROOT / "docs"
+DEMO = WEB
 
 
 def run(script: str, *args: str) -> None:
@@ -26,14 +26,10 @@ def run(script: str, *args: str) -> None:
 
 def main() -> None:
     run("build_showcase.py")
-    run("build_demo_preview.py", str(DEMO / "dashboard.html"), "--lang", "zh")
-    run("build_demo_preview.py", str(DEMO / "dashboard-en.html"), "--lang", "en")
-    (DEMO / "index.html").write_text(
-        (DEMO / "index.html").read_text(encoding="utf-8")
-        .replace('href="dashboard.html"', 'href="dashboard.html"'),
-        encoding="utf-8")
-    for name in ("index.html", "index-en.html"):
-        path = DEMO / name
+    run("build_demo_preview.py", str(DEMO / "dashboard-demo.html"), "--lang", "zh")
+    run("build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
+    for name in ("features.html", "features-en.html"):
+        path = ROOT / "docs" / name
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")
 
 

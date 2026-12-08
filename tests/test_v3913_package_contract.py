@@ -8,8 +8,8 @@ assert INO.is_file()
 text = INO.read_text()
 assert text.startswith("// T2CAN Universal v3.28.3")
 assert '#define FW_VERSION "v3.28.3"' in text
-assert (ROOT / "CHANGELOG.md").read_text().startswith("# T2CAN Universal v3.28.3\n")
-assert (ROOT / "VALIDATION.md").read_text().startswith(
+assert (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text().startswith("# T2CAN Universal v3.28.3\n")
+assert (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text().startswith(
     "# T2CAN Universal v3.28.3 — Validation\n"
 )
 

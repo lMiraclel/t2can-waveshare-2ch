@@ -12,7 +12,7 @@ broches Waveshare, une liaison Wi-Fi externe optionnelle et quelques changements
 > des personnes ou des biens en danger.** Câblage, configuration et conformité relèvent de
 > votre responsabilité.
 
-[中文](README.zh-CN.md) · [English](README.en.md) · [Câblage X179](docs/WIRING_X179.md) · [0x331 sans redémarrage](NO_REBOOT.md) · [Changelog](docs/CHANGELOG.md)
+[中文](README.zh-CN.md) · [English](README.en.md) · [Câblage X179](WIRING_X179.md) · [0x331 sans redémarrage](NO_REBOOT.md) · [Changelog](CHANGELOG.md)
 
 ## Correspondance carte / bus
 

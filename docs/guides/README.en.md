@@ -12,7 +12,7 @@ support, an optional external Wi-Fi uplink, and a few stability changes.
 > put people or property at risk.** Wiring, configuration and compliance are your own
 > responsibility.
 
-[中文](README.zh-CN.md) · [X179 wiring](docs/WIRING_X179.md) · [0x331 no-reboot](NO_REBOOT.md) · [Changelog](docs/CHANGELOG.md)
+[中文](README.zh-CN.md) · [X179 wiring](WIRING_X179.md) · [0x331 no-reboot](NO_REBOOT.md) · [Changelog](CHANGELOG.md)
 
 > **Wi-Fi note**: this is not an NAPT repeater. The module joins an existing 2.4 GHz
 > network (car hotspot, home router, phone hotspot); your phone joins the same network and
@@ -41,7 +41,7 @@ silkscreen. That is expected, not a wiring bug.
    DNS lure stops as soon as the uplink is up.
 6. **Web loop-health counters** in `/api/system`, measurement only — no timing changes.
 
-See [docs/CHANGELOG.md](docs/CHANGELOG.md) for details.
+See [docs/CHANGELOG.md](CHANGELOG.md) for details.
 
 ## Flashing
 
@@ -58,7 +58,7 @@ The Pages site also hosts `demo/` (feature overview) and `demo/dashboard.html`
 > The restyle is one appended `<style>` block. Remove it and the previous look returns;
 > no element id, route or event handler was touched.
 
-- Browser (Chrome / Edge): the installer on the repository Pages site, or the `web/` folder
+- Browser (Chrome / Edge): the installer on the repository Pages site, or the `docs/installer/` folder
 - Full image: `esptool.py --chip esp32s3 -p <COM> write_flash 0x0 ...-en.factory.bin`
 - OTA from the dashboard: upload `...-en.app.bin`
 

@@ -7,8 +7,8 @@ CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
 VARIANT = (ROOT / "nag_mode_h_variant_pure.h").read_text(encoding="utf-8")
 DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
 WEB = (ROOT / "web_api.h").read_text(encoding="utf-8")
-CHANGELOG = (ROOT / "CHANGELOG.md").read_text(encoding="utf-8")
-VALIDATION = (ROOT / "VALIDATION.md").read_text(encoding="utf-8")
+CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf-8")
+VALIDATION = (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text(encoding="utf-8")
 
 
 assert INO.startswith("// T2CAN Universal v3.28.3")

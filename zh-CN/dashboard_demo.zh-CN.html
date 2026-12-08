@@ -1938,7 +1938,7 @@ if($('countryOverrideMode'))$('countryOverrideMode').onchange=()=>updateCountryO
    This block lives next to the other page fetch functions on purpose: showPage
    and pollTick are in this scope, so they can call into it. The Settings
    toggle wiring stays in the features scope below, where applyFeatures lives.
-   Design notes (the API is described in docs/actions_tab/README.md):
+   Design notes (the API is described in docs/actions_tab/docs/guides/README.md):
      T2 - pack temperature keeps one decimal, so the 0.5 C step the car
           actually reports stays visible in the range the strip shows.
      T3 - the PACK TEMP cell alternates every 3 s between the pack average and

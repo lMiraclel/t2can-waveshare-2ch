@@ -50,15 +50,15 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 ## 发布清单
 
 1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.1`）；
-2. `gh-pages` 分支放 `web/` 的内容（**必须是仓库根目录**，manifest 里的路径是相对的 `bin/...`）；
+2. `gh-pages` 分支放 `docs/` 的内容（`docs/` 作为 Pages 发布目录；刷写器在站点根路径 `/`，manifest 中固件路径相对 `bin/`）；
 3. GitHub Pages 指向 `gh-pages` 根。
 
 ## 发布前的硬性检查
 
 - [ ] 两个变体都过了 `release.py` 的全部校验；
-- [ ] `web/bin/factory-*.bin` 与 `dist/*.factory.bin` 的 SHA-256 一致；
-- [ ] `manifest-*.json` 里的 `offset` 是 `0`（整片镜像）；
-- [ ] `README.zh-CN.md` 里的接线表与 `docs/WIRING_X179.md` 一致；
+- [ ] `docs/bin/factory-*.bin` 与 `dist/*.factory.bin` 的 SHA-256 一致；
+- [ ] `docs/manifest-*.json` 里的 `offset` 是 `0`（整片镜像）；
+- [ ] `docs/guides/README.zh-CN.md` 里的接线表与 `WIRING_X179.md` 一致；
 - [ ] 明确写出“未在真车验证”。
 
 ## 不要做的事
