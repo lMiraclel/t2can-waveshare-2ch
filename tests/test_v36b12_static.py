@@ -4,7 +4,7 @@ core = (ROOT/'can_core.h').read_text()
 logic = (ROOT/'vehicle_logic.h').read_text()
 runtime = (ROOT/'can_runtime.h').read_text()
 web = (ROOT/'web_api.h').read_text()
-dash = (ROOT/'web/en/dashboard_source.html').read_text()
+dash = (ROOT/'web/dashboard_source_en.html').read_text()
 dm = (ROOT/'driver_monitor_capture.h').read_text()
 pure = (ROOT/'driver_monitor_capture_pure.h').read_text()
 

@@ -3,7 +3,7 @@ r = Path(__file__).resolve().parents[1]
 ino = next(r.glob('*.ino')).read_text(errors='ignore')
 vl = (r/'vehicle_logic.h').read_text(errors='ignore')
 web = (r/'web_api.h').read_text(errors='ignore')
-html = (r/'web/en/dashboard_source.html').read_text(errors='ignore')
+html = (r/'web/dashboard_source_en.html').read_text(errors='ignore')
 pure = (r/'ulc_stalk_confirm_pure.h').read_text(errors='ignore')
 
 assert '#define FW_VERSION "v3.28.3"' in ino

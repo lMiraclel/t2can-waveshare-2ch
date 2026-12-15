@@ -17,7 +17,7 @@ class DriveProfileContracts(unittest.TestCase):
         logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
         ble = (root / 's3xy_ble.h').read_text(encoding='utf-8')
-        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
         ino = ino_files[0].read_text(encoding='utf-8')
 
@@ -66,7 +66,7 @@ class DriveProfileContracts(unittest.TestCase):
         profile = (root / 'vehicle_profile.h').read_text(encoding='utf-8')
         logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
         ino = ino_files[0].read_text(encoding='utf-8')
 
@@ -119,7 +119,7 @@ class DriveProfileContracts(unittest.TestCase):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1]
-        dash = (root / 'web/en/dashboard_source.html').read_text(errors='ignore')
+        dash = (root / 'web/dashboard_source_en.html').read_text(errors='ignore')
 
         # b18 root cause: setApDriveRegen lived in the first/global script but called
         # applyFeatures()/refreshFeatures(), which are local to the later profile IIFE.
@@ -146,7 +146,7 @@ class DriveProfileContracts(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
         profile = (root / 'vehicle_profile.h').read_text(encoding='utf-8')
         forward = (root / 't2can_forward.h').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
@@ -228,10 +228,10 @@ class DriveProfileContracts(unittest.TestCase):
             root / "can_runtime.h",
             root / "vehicle_logic.h",
             root / "web_api.h",
-            root / "web/en/dashboard_source.html",
+            root / "web/dashboard_source_en.html",
         ]
         production = "\n".join(path.read_text(encoding="utf-8") for path in production_files)
-        dashboard = (root / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+        dashboard = (root / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
         # Removal contract: the failed AP Aggressiveness experiment must not leave any
         # runtime, API, persistence, trace, or dashboard integration behind.

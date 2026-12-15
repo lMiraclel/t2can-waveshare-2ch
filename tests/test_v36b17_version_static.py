@@ -4,7 +4,7 @@ ROOT=Path(__file__).resolve().parents[1]
 ino=next(ROOT.glob('*.ino')).read_text(errors='ignore')
 changelog=(ROOT/'docs/guides/FIRMWARE_CHANGELOG.md').read_text(errors='ignore')
 validation=(ROOT/'docs/guides/FIRMWARE_VALIDATION.md').read_text(errors='ignore')
-html=(ROOT/'web/en/dashboard_source.html').read_text(errors='ignore')
+html=(ROOT/'web/dashboard_source_en.html').read_text(errors='ignore')
 
 assert '#define FW_VERSION "v3.28.3"' in ino
 assert changelog.startswith('# T2CAN Universal v3.28.3\n')

@@ -5,7 +5,7 @@ ino = next(root.glob('*.ino')).read_text(encoding='utf-8')
 cap = (root / 'can_research_capture.h').read_text(encoding='utf-8')
 pure = (root / 'can_research_capture_pure.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
-html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
 
 assert '#define FW_VERSION "v3.28.3"' in ino
 assert 'RESEARCH_CAPTURE_MODE_ULC_CONFIRM = 3' in cap

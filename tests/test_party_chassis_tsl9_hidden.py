@@ -1,7 +1,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-dashboard = (root / "web/en/dashboard_source.html").read_text()
+dashboard = (root / "web/dashboard_source_en.html").read_text()
 profile = (root / "vehicle_profile.h").read_text()
 preview = (root / "assets" / "js" / "v38_preview_mock.js").read_text()
 api = (root / "web_api.h").read_text()

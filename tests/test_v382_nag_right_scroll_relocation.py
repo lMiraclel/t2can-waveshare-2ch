@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+DASH = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
 settings_start = DASH.index('<main class="page" data-page="settings">')
 settings_end = DASH.index('</main>', settings_start)

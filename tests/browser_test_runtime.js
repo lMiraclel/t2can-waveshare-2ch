@@ -21,7 +21,7 @@ function launchBrowser() {
 // Shared artifact fixtures: every suite executes the editable source and the
 // exact gzip bytes served by the firmware, without importing historical tests.
 function dashboardArtifacts(root, sourceOnly=false) {
-  const artifacts=[{label:'source',html:fs.readFileSync(path.join(root,'web/en/dashboard_source.html'),'utf8')}];
+  const artifacts=[{label:'source',html:fs.readFileSync(path.join(root,'web/dashboard_source_en.html'),'utf8')}];
   if(!sourceOnly){
     const header=fs.readFileSync(path.join(root,'index_html.h'),'utf8');
     const data=header.match(/INDEX_HTML_GZ\[\][^{]*\{([\s\S]*?)\};/)[1];

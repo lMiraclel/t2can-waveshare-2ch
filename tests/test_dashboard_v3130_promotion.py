@@ -1,5 +1,5 @@
 from pathlib import Path
-s=(Path(__file__).resolve().parents[1]/'web/en/dashboard_source.html').read_text()
+s=(Path(__file__).resolve().parents[1]/'web/dashboard_source_en.html').read_text()
 assert 'id="nagIgnoreApStateToggle"' in s, 'Torque AP bypass control missing'
 assert "toggleNag(e.target.checked,'ignoreApState')" in s
 assert 'data-panel="panelCountry"' in s and '/api/country/stats' in s

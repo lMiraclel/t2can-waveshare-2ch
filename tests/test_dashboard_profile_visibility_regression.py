@@ -2,7 +2,7 @@ from pathlib import Path
 import re
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = (ROOT / 'web/en/dashboard_source.html').read_text()
+DASH = (ROOT / 'web/dashboard_source_en.html').read_text()
 
 # Profile visibility must remain authoritative in the current dashboard skin.
 assert '.hiddenByProfile{display:none!important}' in DASH, \

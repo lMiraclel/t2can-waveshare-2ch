@@ -32,7 +32,7 @@ class Tsl9ScrollAssistContract(unittest.TestCase):
 
     def test_independent_api_and_dashboard_are_removed(self):
         api = (ROOT / "web_api.h").read_text()
-        html = (ROOT / "web/en/dashboard_source.html").read_text()
+        html = (ROOT / "web/dashboard_source_en.html").read_text()
         self.assertNotIn('/api/ap-right-scroll', api)
         self.assertNotIn('panelApRightScroll', html)
         self.assertIn('id="tsl9InputMode"', html)

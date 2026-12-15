@@ -45,7 +45,7 @@ async function check(html,label){
 }
 (async()=>{
  if(process.env.V3282_DASH_SOURCE)return check(fs.readFileSync(process.env.V3282_DASH_SOURCE,'utf8'),'baseline');
- await check(fs.readFileSync(path.join(root,'web/en/dashboard_source.html'),'utf8'),'source');
+ await check(fs.readFileSync(path.join(root,'web/dashboard_source_en.html'),'utf8'),'source');
  const header=fs.readFileSync(path.join(root,'index_html.h'),'utf8');
  const bytes=[...header.matchAll(/0x([0-9a-fA-F]{2})/g)].map(m=>parseInt(m[1],16));
  await check(zlib.gunzipSync(Buffer.from(bytes)).toString(),'embedded');

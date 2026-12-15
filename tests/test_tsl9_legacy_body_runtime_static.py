@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 PROFILE = (ROOT / "vehicle_profile.h").read_text(encoding="utf-8")
 CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
 RUNTIME = (ROOT / "can_runtime.h").read_text(encoding="utf-8")
-DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+DASH = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
 selectable = PROFILE.split(
     "static inline bool vehicleProfileLegacyTsl9RouteSelectable", 1

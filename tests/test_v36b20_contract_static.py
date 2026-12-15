@@ -5,7 +5,7 @@ root = Path(__file__).resolve().parents[1]
 ino = next(root.glob('*.ino')).read_text(errors='ignore')
 core = (root/'can_core.h').read_text(errors='ignore')
 api = (root/'web_api.h').read_text(errors='ignore')
-dash = (root/'web/en/dashboard_source.html').read_text(errors='ignore')
+dash = (root/'web/dashboard_source_en.html').read_text(errors='ignore')
 forward = (root/'t2can_forward.h').read_text(errors='ignore')
 v2 = (root/'nag_human_v2_pure.h').read_text(errors='ignore')
 v3 = (root/'nag_human_v3_pure.h').read_text(errors='ignore')

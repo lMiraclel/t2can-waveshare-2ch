@@ -165,8 +165,8 @@ def inject(path: pathlib.Path, lang: str) -> None:
 
 
 def main() -> None:
-    inject(ROOT / "web" / "en" / "dashboard_source.html", "en")
-    inject(ROOT / "web" / "ch" / "dashboard_source.html", "zh")
+    inject(ROOT / "web" / "dashboard_source_en.html", "en")
+    inject(ROOT / "web" / "dashboard_source_zh.html", "zh")
 
 
 if __name__ == "__main__":

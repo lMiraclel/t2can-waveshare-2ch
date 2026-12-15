@@ -25,7 +25,7 @@ python tools/release.py `
 
 脚本做的事：
 
-1. 按语言从 `web/en/dashboard_source.html` / `web/ch/dashboard_source.html` 生成 dashboard header，不修改源文件；
+1. 按语言从 `web/dashboard_source_en.html` / `web/dashboard_source_zh.html` 生成 dashboard header，不修改源文件；
 2. 两个变体各编译一次；
 3. 校验：镜像大小、`esptool image-info` 段、必须存在的函数符号与功能字符串；
 4. 生成整片镜像（`esptool merge-bin`，`0x0` 起）；

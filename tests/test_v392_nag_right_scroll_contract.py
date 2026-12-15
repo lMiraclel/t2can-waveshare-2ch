@@ -12,7 +12,7 @@ class NagRightScrollContractTests(unittest.TestCase):
         cls.logic = (ROOT / "vehicle_logic.h").read_text()
         cls.runtime = (ROOT / "can_runtime.h").read_text()
         cls.api = (ROOT / "web_api.h").read_text()
-        cls.dashboard = (ROOT / "web/en/dashboard_source.html").read_text()
+        cls.dashboard = (ROOT / "web/dashboard_source_en.html").read_text()
 
     def test_timer_scheduler_is_the_single_right_scroll_owner(self):
         self.assertIn('#include "ap_right_scroll_pure.h"', self.ino)

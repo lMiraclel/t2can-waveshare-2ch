@@ -98,7 +98,7 @@ class DiagnosticsContracts(unittest.TestCase):
 
 
         root = Path(__file__).resolve().parents[1]
-        dashboard = (root / "web/en/dashboard_source.html").read_text()
+        dashboard = (root / "web/dashboard_source_en.html").read_text()
 
         assert 'id="diagBleLabel"' in dashboard
         render = re.search(r"function renderDevices\(s\)\{(.*?)\nfunction ", dashboard, re.S)
@@ -127,7 +127,7 @@ class DiagnosticsContracts(unittest.TestCase):
         capture = (root / 'can_research_capture.h').read_text(encoding='utf-8')
         forward = (root / 't2can_forward.h').read_text(encoding='utf-8')
         pins = (root / 'pin_config.h').read_text(encoding='utf-8')
-        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
         ino = ino_files[0].read_text(encoding='utf-8')
 
@@ -382,7 +382,7 @@ class DiagnosticsContracts(unittest.TestCase):
         INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
         CAPTURE = (ROOT / "can_research_capture.h").read_text(encoding="utf-8")
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-        HTML = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+        HTML = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
 
         # SNAPSHOT and RAW TRANSITION share one fixed PSRAM allocation. A mode change

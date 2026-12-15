@@ -118,7 +118,7 @@ async function check(html,label){
   }finally{await browser.close();}
 }
 (async()=>{
-  await check(fs.readFileSync(path.join(root,'web/en/dashboard_source.html'),'utf8'),'source');
+  await check(fs.readFileSync(path.join(root,'web/dashboard_source_en.html'),'utf8'),'source');
   if(!process.env.V325_DASHBOARD_SOURCE_ONLY){
     const h=fs.readFileSync(path.join(root,'index_html.h'),'utf8').match(/INDEX_HTML_GZ\[\][^{]*\{([\s\S]*?)\};/)[1];
     await check(zlib.gunzipSync(Buffer.from(h.match(/0x[\da-f]+/gi).map(x=>parseInt(x,16)))).toString(),'embedded');

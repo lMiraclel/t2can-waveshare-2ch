@@ -16,7 +16,7 @@ class DashboardProfilesContracts(unittest.TestCase):
 
 
         root = Path(__file__).resolve().parents[1]
-        dashboard = (root / "web/en/dashboard_source.html").read_text()
+        dashboard = (root / "web/dashboard_source_en.html").read_text()
 
         assert "profileCompact" in dashboard
         assert dashboard.count('class="profileCompactMain"') == 1
@@ -38,7 +38,7 @@ class DashboardProfilesContracts(unittest.TestCase):
 
 
         root = Path(__file__).resolve().parents[1]
-        dashboard = (root / "web/en/dashboard_source.html").read_text()
+        dashboard = (root / "web/dashboard_source_en.html").read_text()
 
         for required in [
             "panelUlc", "panelPedalMap", "tsl9InputMode",
@@ -76,7 +76,7 @@ class DashboardProfilesContracts(unittest.TestCase):
         import re
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASH = (ROOT / 'web/en/dashboard_source.html').read_text()
+        DASH = (ROOT / 'web/dashboard_source_en.html').read_text()
 
         # Profile visibility must remain authoritative in the current dashboard skin.
         assert '.hiddenByProfile{display:none!important}' in DASH, \
@@ -114,7 +114,7 @@ class DashboardProfilesContracts(unittest.TestCase):
     def test_production_nag_dashboard_promotion(self):
         """Retained from test_dashboard_v3130_promotion.py."""
         from pathlib import Path
-        s=(Path(__file__).resolve().parents[1]/'web/en/dashboard_source.html').read_text()
+        s=(Path(__file__).resolve().parents[1]/'web/dashboard_source_en.html').read_text()
         assert 'id="nagIgnoreApStateToggle"' in s, 'Torque AP bypass control missing'
         assert "toggleNag(e.target.checked,'ignoreApState')" in s
         assert 'data-panel="panelCountry"' in s and '/api/country/stats' in s
@@ -129,7 +129,7 @@ class DashboardProfilesContracts(unittest.TestCase):
         """Retained from test_dashboard_v3220_removed_lab_static.py."""
         from pathlib import Path
         ROOT = Path(__file__).resolve().parents[1]
-        html = (ROOT / "web/en/dashboard_source.html").read_text()
+        html = (ROOT / "web/dashboard_source_en.html").read_text()
         api = (ROOT / "web_api.h").read_text()
         for token in ["panelLabLaneGraph", "panelLabParkedInjection", "panelLabCanARx", "panelLabUlcMonitor", "fetchLaneGraphLab", "fetchParkedInjectionLab", "updateCanARxLab", "fetchUlcMonitorLab"]:
             assert token not in html, f"removed LAB feature remains: {token}"
@@ -146,7 +146,7 @@ class DashboardProfilesContracts(unittest.TestCase):
         from pathlib import Path
 
         root = Path(__file__).resolve().parents[1]
-        dashboard = (root / "web/en/dashboard_source.html").read_text()
+        dashboard = (root / "web/dashboard_source_en.html").read_text()
         profile = (root / "vehicle_profile.h").read_text()
         preview = (root / "assets" / "js" / "v38_preview_mock.js").read_text()
         api = (root / "web_api.h").read_text()
@@ -170,7 +170,7 @@ class DashboardProfilesContracts(unittest.TestCase):
         ROOT = Path(__file__).resolve().parents[1]
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
         PURE = (ROOT / "tsl9_hands_on_0x399_pure.h").read_text(encoding="utf-8")
 
         assert "nagMethodResolveForCapabilitiesPure" in PURE
@@ -200,7 +200,7 @@ class DashboardProfilesContracts(unittest.TestCase):
         from pathlib import Path
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
         settings_start = DASH.index('<main class="page" data-page="settings">')
         settings_end = DASH.index('</main>', settings_start)

@@ -2,7 +2,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 api = (root / 'web_api.h').read_text()
-html = (root / 'web/en/dashboard_source.html').read_text()
+html = (root / 'web/dashboard_source_en.html').read_text()
 logic = (root / 'vehicle_logic.h').read_text()
 
 for key in ('fixedPolicy', 'transport', 'periodic', 'bit18Mode', 'bit18ModeName',

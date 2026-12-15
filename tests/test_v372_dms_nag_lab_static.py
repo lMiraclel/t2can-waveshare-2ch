@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 ino = next(ROOT.glob("*.ino")).read_text()
 vl = (ROOT / "vehicle_logic.h").read_text()
 web = (ROOT / "web_api.h").read_text()
-dash = (ROOT / "web/en/dashboard_source.html").read_text()
+dash = (ROOT / "web/dashboard_source_en.html").read_text()
 core = (ROOT / "can_core.h").read_text()
 
 assert '#define FW_VERSION "v3.28.3"' in ino

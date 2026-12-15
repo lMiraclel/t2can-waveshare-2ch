@@ -6,7 +6,7 @@ vehicle = (root / 'vehicle_logic.h').read_text()
 runtime = (root / 'can_runtime.h').read_text()
 core = (root / 'can_core.h').read_text()
 api = (root / 'web_api.h').read_text()
-dash = (root / 'web/en/dashboard_source.html').read_text()
+dash = (root / 'web/dashboard_source_en.html').read_text()
 fixed = (root / 'r79_fixed_policy_pure.h').read_text()
 
 assert '#define FW_VERSION "v3.28.3"' in ino

@@ -19,8 +19,8 @@ def main() -> None:
     parser.add_argument("--lang", choices=("en", "zh"), default="en")
     args = parser.parse_args()
 
-    src = (ROOT / "web" / "en" / "dashboard_source.html" if args.lang == "en"
-           else ROOT / "web" / "ch" / "dashboard_source.html")
+    src = (ROOT / "web" / "dashboard_source_en.html" if args.lang == "en"
+           else ROOT / "web" / "dashboard_source_zh.html")
     html = src.read_text(encoding="utf-8")
     for filename, url in (
         ("geist-latin.woff2", "/fonts/geist-lab.woff2"),

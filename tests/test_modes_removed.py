@@ -4,7 +4,7 @@ import re
 root = Path(__file__).resolve().parents[1]
 files = {
     name: (root / name).read_text(encoding='utf-8')
-    for name in ['can_core.h', 'runtime_gate_pure.h', 't2can_forward.h', 'web_api.h', 'web/en/dashboard_source.html']
+    for name in ['can_core.h', 'runtime_gate_pure.h', 't2can_forward.h', 'web_api.h', 'web/dashboard_source_en.html']
 }
 all_text = '\n'.join(files.values())
 
@@ -14,7 +14,7 @@ for symbol in ('MODE_D', 'MODE_E', 'MODE_F'):
 for phrase in ('Mode D', 'Mode E', 'Mode F', 'D/E/F'):
     assert phrase not in all_text, f'{phrase} still present'
 for element_id in ('modeD', 'modeE', 'modeF'):
-    assert element_id not in files['web/en/dashboard_source.html'], f'{element_id} still in dashboard'
+    assert element_id not in files['web/dashboard_source_en.html'], f'{element_id} still in dashboard'
 
 # Preserve public/persisted IDs of A/B/C/H while leaving removed gaps unused.
 core = files['can_core.h']

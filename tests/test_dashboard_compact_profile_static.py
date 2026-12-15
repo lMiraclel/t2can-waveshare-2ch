@@ -3,7 +3,7 @@ import re
 
 
 root = Path(__file__).resolve().parents[1]
-dashboard = (root / "web/en/dashboard_source.html").read_text()
+dashboard = (root / "web/dashboard_source_en.html").read_text()
 
 assert "profileCompact" in dashboard
 assert dashboard.count('class="profileCompactMain"') == 1

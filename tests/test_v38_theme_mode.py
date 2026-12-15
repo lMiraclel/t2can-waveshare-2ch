@@ -7,7 +7,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-HTML = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+HTML = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 SCRIPTS = re.findall(r"<script(?:\s[^>]*)?>(.*?)</script>", HTML, re.S)
 THEME_SCRIPT = next(s for s in SCRIPTS if "t2canDashboardTheme" in s)
 

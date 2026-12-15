@@ -12,7 +12,7 @@ pure = (root / 'driver_monitor_capture_pure.h').read_text(encoding='utf-8')
 cap = (root / 'driver_monitor_capture.h').read_text(encoding='utf-8')
 runtime = (root / 'can_runtime.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
-html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
 
 # Universal fixed-window, read-only driver-monitor recorder.
 for token in ['DRIVER_MONITOR_PRE_MS = 2000', 'DRIVER_MONITOR_POST_MS = 5000',

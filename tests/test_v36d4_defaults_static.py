@@ -6,7 +6,7 @@ logic = (root / 'vehicle_logic.h').read_text(errors='ignore')
 core = (root / 'can_core.h').read_text(errors='ignore')
 v3 = (root / 'nag_human_v3_pure.h').read_text(errors='ignore')
 fixed = (root / 'r79_fixed_policy_pure.h').read_text(errors='ignore')
-dash = (root / 'web/en/dashboard_source.html').read_text(errors='ignore')
+dash = (root / 'web/dashboard_source_en.html').read_text(errors='ignore')
 
 assert '#define FW_VERSION "v3.28.3"' in ino
 assert 'R79_FIXED_FAST_WAIT_MS_PURE = 2u' in fixed

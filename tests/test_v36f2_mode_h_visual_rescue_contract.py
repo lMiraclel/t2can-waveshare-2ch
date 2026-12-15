@@ -3,7 +3,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
+DASHBOARD = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
 API = (ROOT / "web_api.h").read_text(encoding="utf-8")
 

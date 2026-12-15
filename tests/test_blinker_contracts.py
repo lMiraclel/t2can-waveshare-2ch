@@ -64,7 +64,7 @@ class BlinkerContracts(unittest.TestCase):
         logic = (root / "vehicle_logic.h").read_text()
         forward = (root / "t2can_forward.h").read_text()
         ino = next(root.glob("*.ino")).read_text()
-        dashboard = (root / "web/en/dashboard_source.html").read_text()
+        dashboard = (root / "web/dashboard_source_en.html").read_text()
 
 
         def function_body(source: str, signature: str) -> str:
@@ -256,7 +256,7 @@ class BlinkerContracts(unittest.TestCase):
         logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
         ble = (root / 's3xy_ble.h').read_text(encoding='utf-8')
-        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
         ino = ino_files[0].read_text(encoding='utf-8')
 

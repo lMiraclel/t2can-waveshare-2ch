@@ -2,7 +2,7 @@
 """Build the static feature showcase pages in docs root from the shipped dashboard source.
 
 Feature titles, descriptions and ordering are extracted from
-`web/en/dashboard_source.html` / `web/ch/dashboard_source.html`, so the published
+`web/dashboard_source_en.html` / `web/dashboard_source_zh.html`, so the published
 site cannot drift from the firmware that actually ships. Wiring, Wi-Fi and
 download sections are static text maintained here.
 """
@@ -59,8 +59,8 @@ DESC_RE = re.compile(r'<div class="listdesc"[^>]*>([^<]*)</div>')
 
 
 def load_rows(lang: str) -> list[dict]:
-    src_path = (ROOT / "web" / "en" / "dashboard_source.html" if lang == "en"
-                else ROOT / "web" / "ch" / "dashboard_source.html")
+    src_path = (ROOT / "web" / "dashboard_source_en.html" if lang == "en"
+                else ROOT / "web" / "dashboard_source_zh.html")
     src = src_path.read_text(encoding="utf-8")
     a = src.index('<main class="page" data-page="settings">')
     b = src.index("</main>", a)
@@ -148,7 +148,7 @@ def render(lang: str, version: str, rows: list[dict], icons) -> str:
     zh = lang == "zh"
     labels = GROUP_LABEL[lang]
     install_href = "firmware-flashing.html"
-    demo_href = "dashboard-demo-ch.html" if zh else "dashboard-demo-en.html"
+    demo_href = "dashboard-demo-zh.html" if zh else "dashboard-demo-en.html"
 
     cards = []
     for g in GROUPS:
@@ -331,7 +331,7 @@ def main() -> None:
                             encoding="utf-8")).group(1)
     icons = theme_icons()
     OUT.mkdir(parents=True, exist_ok=True)
-    for lang, name in (("zh", "features-ch.html"), ("en", "features-en.html")):
+    for lang, name in (("zh", "features-zh.html"), ("en", "features-en.html")):
         rows = load_rows(lang)
         page = render(lang, version, rows, icons)
         (OUT / name).write_text(page, encoding="utf-8")

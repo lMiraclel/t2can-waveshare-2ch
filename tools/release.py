@@ -2,7 +2,7 @@
 """Build the Waveshare-only release: EN + ZH app images, factory images, manifest.
 
 Everything is reproducible from the checked-in sources:
-  1. rebuild index_html.h for EN and ZH from web/en and web/ch sources
+  1. rebuild index_html.h for EN and ZH from web/en and web/zh sources
   2. compile both variants with arduino-cli for the Waveshare 2CH FQBN
   3. merge bootloader + partitions + boot_app0 + app into a single 16 MB image
   4. write SHA-256 for every artifact
@@ -42,9 +42,11 @@ def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
 def dashboard_variants() -> dict[str, Path]:
     """Regenerate index_html.h per language into a temp dir, leave sources alone."""
     out = Path(tempfile.mkdtemp(prefix="t2can-dash-"))
+    # Keep both language sources explicit: build_dashboard.py's standalone
+    # default is English, but releases need one header from each source.
     sources = {
-        "en": ROOT / "web" / "en" / "dashboard_source.html",
-        "zh-CN": ROOT / "web" / "ch" / "dashboard_source.html",
+        "en": ROOT / "web" / "dashboard_source_en.html",
+        "zh-CN": ROOT / "web" / "dashboard_source_zh.html",
     }
     for name, source in sources.items():
         dest = out / f"index_html_{name}.h"

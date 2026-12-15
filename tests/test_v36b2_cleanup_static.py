@@ -3,7 +3,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 files = {name: (root / name).read_text(encoding='utf-8') for name in [
     'vehicle_logic.h','can_runtime.h','can_core.h','t2can_forward.h',
-    't2can_core_state.h','summon_state_pure.h','web_api.h','web/en/dashboard_source.html'
+    't2can_core_state.h','summon_state_pure.h','web_api.h','web/dashboard_source_en.html'
 ]}
 all_text = '\n'.join(files.values())
 
@@ -43,7 +43,7 @@ assert 'refreshSummonDerivedStateLocked' not in snapshot
 assert 'r79ManualSuppressionUpdate' not in snapshot
 
 # Old dashboard concepts should be gone.
-html = files['web/en/dashboard_source.html']
+html = files['web/dashboard_source_en.html']
 for phrase in ('SUMMON_FULL','Gate grace','Authorization'):
     assert phrase not in html, f'legacy dashboard concept remains: {phrase}'
 

@@ -5,7 +5,7 @@ const { launchBrowser } = require('./browser_test_runtime');
 
 const root = path.resolve(__dirname, '..');
 const preview = process.env.DASHBOARD_HTML_PATH
-  || path.join(root, 'web/en/dashboard_source.html');
+  || path.join(root, 'web/dashboard_source_en.html');
 
 async function main() {
   const browser = await launchBrowser();

@@ -5,7 +5,7 @@ core=(ROOT/'can_core.h').read_text()
 runtime=(ROOT/'can_runtime.h').read_text()
 logic=(ROOT/'vehicle_logic.h').read_text()
 api=(ROOT/'web_api.h').read_text()
-dash=(ROOT/'web/en/dashboard_source.html').read_text()
+dash=(ROOT/'web/dashboard_source_en.html').read_text()
 ulc=(ROOT/'ulc_stalk_confirm_pure.h').read_text()
 assert '#define FW_VERSION "v3.28.3"' in ino
 # Confirm-Free is fixed to the production CAN-B 0x3F8 compositor.
