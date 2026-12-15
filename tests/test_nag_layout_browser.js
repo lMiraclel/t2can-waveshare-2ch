@@ -5,14 +5,14 @@ const { launchBrowser } = require('./browser_test_runtime');
 
 const root = path.resolve(__dirname, '..');
 const preview = process.env.DASHBOARD_HTML_PATH
-  || path.join(root, 'dashboard_source.html');
+  || path.join(root, 'web/en/dashboard_source.html');
 
 async function main() {
   const browser = await launchBrowser();
   try {
     const page = await browser.newPage({ viewport: { width: 320, height: 844 } });
     // Always exercise the current source instead of a copied historical preview.
-    await page.addInitScript({ path: path.join(root, 'tools/v38_preview_mock.js') });
+    await page.addInitScript({ path: path.join(root, 'assets/js/v38_preview_mock.js') });
     for (const width of [320, 390, 430]) {
       await page.setViewportSize({ width, height: 844 });
       const errors = [];

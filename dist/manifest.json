@@ -9,26 +9,26 @@
   "app_partition": "0x10000 (3MB, dual OTA)",
   "files": {
     "T2CAN-ws2ch-v3.30.3-ws2ch.3-en.app.bin": {
-      "bytes": 1717936,
-      "sha256": "ad6a4ef0d08e92437a69a33710e3ffe3bdf42e8ce5a2ede683ab4b0a14f07ceb",
+      "bytes": 1720304,
+      "sha256": "864873fa61e10f87cf9c1c713818a730ef141b3f7b0a60cf5d48db7bf6fc24c4",
       "purpose": "\u7f51\u9875 OTA / Upload firmware",
       "offset": "0x10000"
     },
     "T2CAN-ws2ch-v3.30.3-ws2ch.3-en.factory.bin": {
-      "bytes": 1783472,
-      "sha256": "d15c5b8d303c503346c1f23402e3a3a7dbd51e0dba0c35c5a72c54febbb1c0da",
+      "bytes": 1785840,
+      "sha256": "2361e68d84c5a39f7681c618dd586e300ab5d1a33d04554d68575d5dca65b4ee",
       "purpose": "\u9996\u6b21\u70e7\u5f55\u6216\u6551\u7816 / First flash or recovery (0x0)",
       "offset": "0x0"
     },
     "T2CAN-ws2ch-v3.30.3-ws2ch.3-zh.app.bin": {
-      "bytes": 1721680,
-      "sha256": "079b050f0c22ecf12df039b181c5bb1aef1935adf54677fead205c166a559b83",
+      "bytes": 1724768,
+      "sha256": "f59a08e0ce7221cba2e13401df530bde28a62912838f05035610c455294cfff9",
       "purpose": "\u7f51\u9875 OTA / Upload firmware",
       "offset": "0x10000"
     },
     "T2CAN-ws2ch-v3.30.3-ws2ch.3-zh.factory.bin": {
-      "bytes": 1787216,
-      "sha256": "602a0a56161c9e58fd9ca7edcf360caae7e109c7025fa1082212c4c29c055b8b",
+      "bytes": 1790304,
+      "sha256": "a4a23a1e72f27b6b61493422ca2862d89bf4093a99ec55adddd82825390b1136",
       "purpose": "\u9996\u6b21\u70e7\u5f55\u6216\u6551\u7816 / First flash or recovery (0x0)",
       "offset": "0x0"
     }

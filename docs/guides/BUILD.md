@@ -25,7 +25,7 @@ python tools/release.py `
 
 脚本做的事：
 
-1. 按语言重新生成 `index_html.h`（源文件 `dashboard_source.html` / `zh-CN/dashboard_source_zh-CN.html` 保持不动）；
+1. 按语言从 `web/en/dashboard_source.html` / `web/ch/dashboard_source.html` 生成 dashboard header，不修改源文件；
 2. 两个变体各编译一次；
 3. 校验：镜像大小、`esptool image-info` 段、必须存在的函数符号与功能字符串；
 4. 生成整片镜像（`esptool merge-bin`，`0x0` 起）；
@@ -49,7 +49,7 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 
 ## 发布清单
 
-1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.1`）；
+1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.3`）；
 2. `gh-pages` 分支放 `docs/` 的内容（`docs/` 作为 Pages 发布目录；刷写器在站点根路径 `/`，manifest 中固件路径相对 `bin/`）；
 3. GitHub Pages 指向 `gh-pages` 根。
 

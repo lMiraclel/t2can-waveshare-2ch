@@ -25,9 +25,9 @@ def run(script: str, *args: str) -> None:
 
 
 def main() -> None:
-    run("build_showcase.py")
-    run("build_demo_preview.py", str(DEMO / "dashboard-demo.html"), "--lang", "zh")
-    run("build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
+    run("builders/build_showcase.py")
+    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo.html"), "--lang", "zh")
+    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
     for name in ("features.html", "features-en.html"):
         path = ROOT / "docs" / name
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")

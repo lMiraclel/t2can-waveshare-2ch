@@ -6,8 +6,8 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-MOCK = (ROOT / "tools" / "v38_preview_mock.js").read_text(encoding="utf-8")
-CONTROLS = (ROOT / "tools" / "v38_preview_controls.js").read_text(encoding="utf-8")
+MOCK = (ROOT / "assets" / "js" / "v38_preview_mock.js").read_text(encoding="utf-8")
+CONTROLS = (ROOT / "assets" / "js" / "v38_preview_controls.js").read_text(encoding="utf-8")
 
 HARNESS = r"""
 const vm = require('vm');

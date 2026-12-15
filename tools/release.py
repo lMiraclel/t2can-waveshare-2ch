@@ -2,8 +2,7 @@
 """Build the Waveshare-only release: EN + ZH app images, factory images, manifest.
 
 Everything is reproducible from the checked-in sources:
-  1. rebuild index_html.h for EN (dashboard_source.html) and ZH
-     (zh-CN/dashboard_source_zh-CN.html) with build_dashboard.py
+  1. rebuild index_html.h for EN and ZH from web/en and web/ch sources
   2. compile both variants with arduino-cli for the Waveshare 2CH FQBN
   3. merge bootloader + partitions + boot_app0 + app into a single 16 MB image
   4. write SHA-256 for every artifact
@@ -43,18 +42,13 @@ def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
 def dashboard_variants() -> dict[str, Path]:
     """Regenerate index_html.h per language into a temp dir, leave sources alone."""
     out = Path(tempfile.mkdtemp(prefix="t2can-dash-"))
-    en_src = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
-    zh_src = (ROOT / "zh-CN" / "dashboard_source_zh-CN.html").read_text(encoding="utf-8")
-    original = ROOT / "dashboard_source.html"
-    backend = original.read_bytes()
-    try:
-        for name, text in (("en", en_src), ("zh-CN", zh_src)):
-            original.write_text(text, encoding="utf-8", newline="\n")
-            run([sys.executable, BUILD], cwd=ROOT)
-            dest = out / f"index_html_{name}.h"
-            shutil.copyfile(ROOT / "index_html.h", dest)
-    finally:
-        original.write_bytes(backend)
+    sources = {
+        "en": ROOT / "web" / "en" / "dashboard_source.html",
+        "zh-CN": ROOT / "web" / "ch" / "dashboard_source.html",
+    }
+    for name, source in sources.items():
+        dest = out / f"index_html_{name}.h"
+        run([sys.executable, BUILD, "--source", source, "--output", dest], cwd=ROOT)
     return {"en": out / "index_html_en.h", "zh-CN": out / "index_html_zh-CN.h"}
 
 

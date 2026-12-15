@@ -4,3 +4,4 @@ Final-Build/
 __pycache__/
 *.pyc
 .idea.idea/
+dist/

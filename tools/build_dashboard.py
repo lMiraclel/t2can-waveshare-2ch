@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 from pathlib import Path
+import argparse
 import gzip
 import re
 
@@ -9,7 +10,7 @@ except ImportError:
     zopfli_gzip = None
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE = ROOT / "dashboard_source.html"
+SOURCE = ROOT / "web" / "en" / "dashboard_source.html"
 HEADER = ROOT / "index_html.h"
 MAX_EMBEDDED_GZIP_BYTES = 100_000
 
@@ -113,7 +114,11 @@ def render_header(payload: bytes, raw_len: int, minified_len: int) -> str:
 
 
 def main() -> None:
-    source = SOURCE.read_text(encoding="utf-8")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--source", type=Path, default=SOURCE)
+    parser.add_argument("--output", type=Path, default=HEADER)
+    args = parser.parse_args()
+    source = args.source.read_text(encoding="utf-8")
     embedded = minify_dashboard(source)
     embedded_bytes = embedded.encode("utf-8")
     # Zopfli produces a fully standard deterministic gzip stream but usually
@@ -127,7 +132,7 @@ def main() -> None:
             f"dashboard gzip={len(payload)} must stay below {MAX_EMBEDDED_GZIP_BYTES} bytes "
             f"with {compressor}; install tools/requirements-dashboard.txt"
         )
-    HEADER.write_text(render_header(payload, len(source.encode("utf-8")), len(embedded_bytes)), encoding="utf-8")
+    args.output.write_text(render_header(payload, len(source.encode("utf-8")), len(embedded_bytes)), encoding="utf-8")
     print(f"dashboard source={len(source.encode('utf-8'))} minified={len(embedded_bytes)} gzip={len(payload)} compressor={compressor}")
 
 

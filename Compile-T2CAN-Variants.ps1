@@ -9,6 +9,11 @@ param(
 )
 
 $ErrorActionPreference = 'Stop'
+# Keep Python's UTF-8 build messages (including Chinese dashboard diagnostics)
+# readable in Windows PowerShell, whose default console encoding may be GBK.
+[Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
+$OutputEncoding = [Console]::OutputEncoding
+$env:PYTHONUTF8 = '1'
 if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
     if (@(Get-ChildItem -LiteralPath $PSScriptRoot -Filter '*.ino' -File).Count -eq 1) {
         $ProjectPath = $PSScriptRoot
@@ -25,7 +30,7 @@ if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
 $sketch = (Resolve-Path -LiteralPath $ProjectPath).ProviderPath
 $sketchFiles = @(Get-ChildItem -LiteralPath $sketch -Filter '*.ino' -File)
 if ($sketchFiles.Count -ne 1) { throw 'Expected exactly one root .ino file.' }
-foreach ($required in @('dashboard_source.html', 'zh-CN/dashboard_source_zh-CN.html', 'tools/build_dashboard.py')) {
+foreach ($required in @('web/en/dashboard_source.html', 'web/ch/dashboard_source.html', 'tools/build_dashboard.py')) {
     if (!(Test-Path -LiteralPath (Join-Path $sketch $required) -PathType Leaf)) {
         throw "Missing project file: $required"
     }
@@ -39,7 +44,18 @@ if ($projectFull -ieq $output -or $projectFull.StartsWith($output + '\', [System
     throw 'OutputRoot must not be the project, an ancestor of it, or Final-Build.'
 }
 $pythonExe = (Get-Command $Python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
-$cli = if (!$PrepareOnly) { (Get-Command $ArduinoCli -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source } else { $ArduinoCli }
+if (!$PrepareOnly) {
+    $cliCommand = Get-Command $ArduinoCli -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
+    if ($cliCommand) {
+        $cli = $cliCommand.Source
+    } elseif ($ArduinoCli -eq 'arduino-cli' -and (Test-Path -LiteralPath "$env:ProgramFiles\Arduino CLI\arduino-cli.exe" -PathType Leaf)) {
+        # Support the default Windows installer location even when this shell
+        # has not reloaded its PATH since Arduino CLI was installed.
+        $cli = "$env:ProgramFiles\Arduino CLI\arduino-cli.exe"
+    } else {
+        throw "Arduino CLI '$ArduinoCli' was not found. Install it or pass -ArduinoCli with its full path."
+    }
+} else { $cli = $ArduinoCli }
 $sketchName = $sketchFiles[0].Name
 $firmwareName = $sketchFiles[0].BaseName
 
@@ -73,9 +89,12 @@ def ignore(directory, names):
             or (Path(directory) / n).resolve() in excluded]
 staged = destination / sketches[0].stem
 shutil.copytree(project, staged, ignore=ignore)
-if language == 'zh-CN':
-    shutil.copyfile(project / 'zh-CN/dashboard_source_zh-CN.html', staged / 'dashboard_source.html')
-subprocess.run([sys.executable, str(staged / 'tools/build_dashboard.py')], check=True)
+source_language = 'en' if language == 'en' else 'ch'
+subprocess.run([
+    sys.executable, str(staged / 'tools/build_dashboard.py'),
+    '--source', str(staged / 'web' / source_language / 'dashboard_source.html'),
+    '--output', str(staged / 'index_html.h'),
+], check=True)
 print(staged)
 '@
 

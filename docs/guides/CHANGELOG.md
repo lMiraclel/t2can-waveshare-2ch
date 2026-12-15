@@ -21,8 +21,8 @@
 
 ### 在线体验
 
-- `docs/installer/demo/` 新增功能总览页，功能条目、图标、名称直接从 `dashboard_source.html`
-  解析而来（`tools/build_showcase.py`），不会和固件说的不一致。
+- `docs/installer/demo/` 新增功能总览页，功能条目、图标、名称直接从 `web/en/dashboard_source.html`
+  解析而来（`tools/builders/build_showcase.py`），不会和固件说的不一致。
 - 同时发布离线 dashboard（`docs/installer/demo/dashboard.html`），整页 mock，不连接任何设备。
 - 安装页顶部加入口，可以先看界面再决定要不要刷。
 

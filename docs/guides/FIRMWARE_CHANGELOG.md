@@ -514,7 +514,7 @@
 - Added the approved TU artwork as a local 180×180 opaque PNG at `/apple-touch-icon.png`, embedded in flash (26,699 bytes).
 - Safari home-screen shortcuts use the icon and the title **Tesla Unlock**. No internet connection or additional filesystem upload is needed.
 - Existing dashboard navigation, Android support, and CAN behavior are unchanged. No service worker, offline dashboard, or standalone-mode change is included.
-- Rebuild assets with `python3 tools/build_dashboard_icon.py` and `python3 tools/build_dashboard.py` (install `tools/requirements-dashboard.txt` to reproduce release compression).
+- Rebuild assets with `python3 tools/builders/build_dashboard_icon.py` and `python3 tools/build_dashboard.py` (install `tools/requirements-dashboard.txt` to reproduce release compression).
 - After updating firmware, connect to its Wi-Fi and open `http://192.168.4.1` in Safari. Choose Share → Add to Home Screen. Delete and re-add an old shortcut if it retains the previous icon.
 
 ## AP Right Scroll restoration and V8.2 TSL9 waveform
