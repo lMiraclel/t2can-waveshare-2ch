@@ -147,6 +147,8 @@ def render(lang: str, version: str, rows: list[dict], icons) -> str:
     c = build_copy(lang)
     zh = lang == "zh"
     labels = GROUP_LABEL[lang]
+    install_href = "firmware-flashing.html"
+    demo_href = "dashboard-demo-ch.html" if zh else "dashboard-demo-en.html"
 
     cards = []
     for g in GROUPS:
@@ -268,8 +270,8 @@ footer a{{color:inherit}}
   <p class="tag">{tagline} · v{version}</p>
   <p class="sub">{sub}</p>
   <div class="cta">
-    <a class="btn p" href="index.html">{install}</a>
-    <a class="btn" href="dashboard-demo.html">{demo}</a>
+    <a class="btn p" href="{install_href}">{install}</a>
+    <a class="btn" href="{demo_href}">{demo}</a>
   </div>
 
   <h2>{features_h}</h2>
@@ -300,6 +302,7 @@ footer a{{color:inherit}}
 </html>
 """.format(
         lang=c["lang"], title=c["title"], tagline=c["tagline"], sub=c["sub"],
+        install_href=install_href, demo_href=demo_href,
         install=c["install"], demo=c["demo"], features_h=c["features_h"],
         features_sub=c["features_sub"], wiring_h=c["wiring_h"], wifi_h=c["wifi_h"],
         stability_h=c["stability_h"], honest_h=c["honest_h"], board=c["board"],
@@ -328,7 +331,7 @@ def main() -> None:
                             encoding="utf-8")).group(1)
     icons = theme_icons()
     OUT.mkdir(parents=True, exist_ok=True)
-    for lang, name in (("zh", "features.html"), ("en", "features-en.html")):
+    for lang, name in (("zh", "features-ch.html"), ("en", "features-en.html")):
         rows = load_rows(lang)
         page = render(lang, version, rows, icons)
         (OUT / name).write_text(page, encoding="utf-8")

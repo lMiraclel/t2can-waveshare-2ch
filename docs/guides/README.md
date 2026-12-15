@@ -13,4 +13,4 @@ Firmware and web installer for the Waveshare ESP32-S3-CAN-2CH / -2CH-U board.
 - [X179 wiring](WIRING_X179.md)
 - [0x331 no-reboot feature](NO_REBOOT.md)
 - [Changelog](FIRMWARE_CHANGELOG.md)
-- [Web installer](../index.html)
+- [Web installer](../firmware-flashing.html)

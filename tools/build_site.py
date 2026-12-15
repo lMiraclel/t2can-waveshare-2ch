@@ -3,9 +3,9 @@
 
 `docs/` is published to the `gh-pages` branch and is also served from the
 repository root of that branch, so every link here is relative:
-  /             installer (ESP Web Tools)
-  /features.html, /features-en.html  feature showcase
-  /dashboard-demo.html  offline dashboard mock
+  /firmware-flashing.html  installer (ESP Web Tools)
+  /features-ch.html, /features-en.html  feature showcase
+  /dashboard-demo-ch.html, /dashboard-demo-en.html  offline dashboard mock
 """
 from __future__ import annotations
 
@@ -26,9 +26,9 @@ def run(script: str, *args: str) -> None:
 
 def main() -> None:
     run("builders/build_showcase.py")
-    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo.html"), "--lang", "zh")
+    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-ch.html"), "--lang", "zh")
     run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
-    for name in ("features.html", "features-en.html"):
+    for name in ("features-ch.html", "features-en.html"):
         path = ROOT / "docs" / name
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")
 
