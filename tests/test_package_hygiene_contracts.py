@@ -17,7 +17,7 @@ class PackageHygieneContracts(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         files = {
             name: (root / name).read_text(encoding='utf-8')
-            for name in ['can_core.h', 'runtime_gate_pure.h', 't2can_forward.h', 'web_api.h', 'dashboard_source.html']
+            for name in ['can_core.h', 'runtime_gate_pure.h', 't2can_forward.h', 'web_api.h', 'web/en/dashboard_source.html']
         }
         all_text = '\n'.join(files.values())
 
@@ -27,7 +27,7 @@ class PackageHygieneContracts(unittest.TestCase):
         for phrase in ('Mode D', 'Mode E', 'Mode F', 'D/E/F'):
             assert phrase not in all_text, f'{phrase} still present'
         for element_id in ('modeD', 'modeE', 'modeF'):
-            assert element_id not in files['dashboard_source.html'], f'{element_id} still in dashboard'
+            assert element_id not in files['web/en/dashboard_source.html'], f'{element_id} still in dashboard'
 
         # Preserve public/persisted IDs of A/B/C/H while leaving removed gaps unused.
         core = files['can_core.h']
@@ -54,7 +54,7 @@ class PackageHygieneContracts(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         files = {name: (root / name).read_text(encoding='utf-8') for name in [
             'vehicle_logic.h','can_runtime.h','can_core.h','t2can_forward.h',
-            't2can_core_state.h','summon_state_pure.h','web_api.h','dashboard_source.html'
+            't2can_core_state.h','summon_state_pure.h','web_api.h','web/en/dashboard_source.html'
         ]}
         all_text = '\n'.join(files.values())
 
@@ -94,7 +94,7 @@ class PackageHygieneContracts(unittest.TestCase):
         assert 'r79ManualSuppressionUpdate' not in snapshot
 
         # Old dashboard concepts should be gone.
-        html = files['dashboard_source.html']
+        html = files['web/en/dashboard_source.html']
         for phrase in ('SUMMON_FULL','Gate grace','Authorization'):
             assert phrase not in html, f'legacy dashboard concept remains: {phrase}'
 
@@ -109,7 +109,7 @@ class PackageHygieneContracts(unittest.TestCase):
         runtime = (root / 'can_runtime.h').read_text(encoding='utf-8')
         capture = (root / 'can_research_capture.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
         ino_files = list(root.glob('*.ino'))
         ino = ino_files[0].read_text(encoding='utf-8')
 
@@ -268,7 +268,7 @@ class PackageHygieneContracts(unittest.TestCase):
         runtime = (root / "can_runtime.h").read_text()
         api = (root / "web_api.h").read_text()
         forward = (root / "t2can_forward.h").read_text()
-        dashboard = (root / "dashboard_source.html").read_text()
+        dashboard = (root / "web/en/dashboard_source.html").read_text()
         firmware = logic + runtime + api + forward
         all_source = firmware + "".join(
             path.read_text()
@@ -479,7 +479,7 @@ class PackageHygieneContracts(unittest.TestCase):
         runtime = (root / 'can_runtime.h').read_text()
         core = (root / 'can_core.h').read_text().replace('#include "mode_h_runtime.h"', (root / "mode_h_runtime.h").read_text())
         api = (root / 'web_api.h').read_text()
-        dash = (root / 'dashboard_source.html').read_text()
+        dash = (root / 'web/en/dashboard_source.html').read_text()
         fixed = (root / 'r79_fixed_policy_pure.h').read_text()
 
         assert 'R79_FIXED_QUIET_DELAY_MS_PURE = 150u' in fixed

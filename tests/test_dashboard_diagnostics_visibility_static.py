@@ -3,7 +3,7 @@ import re
 
 
 root = Path(__file__).resolve().parents[1]
-dashboard = (root / "dashboard_source.html").read_text()
+dashboard = (root / "web/en/dashboard_source.html").read_text()
 
 assert 'id="diagBleLabel"' in dashboard
 render = re.search(r"function renderDevices\(s\)\{(.*?)\nfunction ", dashboard, re.S)

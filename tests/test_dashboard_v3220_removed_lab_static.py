@@ -1,6 +1,6 @@
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-html = (ROOT / "dashboard_source.html").read_text()
+html = (ROOT / "web/en/dashboard_source.html").read_text()
 api = (ROOT / "web_api.h").read_text()
 for token in ["panelLabLaneGraph", "panelLabParkedInjection", "panelLabCanARx", "panelLabUlcMonitor", "fetchLaneGraphLab", "fetchParkedInjectionLab", "updateCanARxLab", "fetchUlcMonitorLab"]:
     assert token not in html, f"removed LAB feature remains: {token}"

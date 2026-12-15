@@ -4,7 +4,7 @@ root = Path(__file__).resolve().parents[1]
 profile = (root / 'vehicle_profile.h').read_text(encoding='utf-8')
 logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
-html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 ino_files = list(root.glob('*.ino'))
 assert len(ino_files) == 1
 ino = ino_files[0].read_text(encoding='utf-8')

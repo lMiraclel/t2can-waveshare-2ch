@@ -58,7 +58,7 @@ class BleContracts(unittest.TestCase):
         s=(R/'s3xy_ble.h').read_text()
         v=(R/'vehicle_logic.h').read_text()
         f=(R/'t2can_forward.h').read_text()
-        d=(R/'dashboard_source.html').read_text()
+        d=(R/'web/en/dashboard_source.html').read_text()
         assert 'oneShotDirect' in v
         assert 'static bool requestTurnSignalPulseFromButton(uint8_t dir)' in v
         fn=v.split('static bool requestTurnSignalPulseFromButton(uint8_t dir) {',1)[1].split('\n}',1)[0]
@@ -116,7 +116,7 @@ class BleContracts(unittest.TestCase):
         s=(R/'s3xy_ble.h').read_text()
         v=(R/'vehicle_logic.h').read_text()
         f=(R/'t2can_forward.h').read_text()
-        d=(R/'dashboard_source.html').read_text()
+        d=(R/'web/en/dashboard_source.html').read_text()
         ino=next(R.glob('*.ino')).read_text()
         # Existing persisted IDs remain stable; new actions append only.
         assert 'S3XY_ACTION_PERFORMANCE_MODE = 10' in s

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(path.join(root, 'dashboard_source.html'), 'utf8');
+const html = fs.readFileSync(path.join(root, 'web/en/dashboard_source.html'), 'utf8');
 
 assert(html.includes('id="driverWindowLabRow"'));
 assert(html.includes('data-panel="panelLabDriverWindow"'));

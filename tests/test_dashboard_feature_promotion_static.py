@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 root = Path(__file__).resolve().parents[1]
-dashboard = (root / "dashboard_source.html").read_text()
+dashboard = (root / "web/en/dashboard_source.html").read_text()
 
 for required in [
     "panelUlc", "panelPedalMap", "tsl9InputMode",

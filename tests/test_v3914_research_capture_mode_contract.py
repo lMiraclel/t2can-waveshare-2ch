@@ -6,7 +6,7 @@ ROOT = Path(__file__).resolve().parents[1]
 INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
 CAPTURE = (ROOT / "can_research_capture.h").read_text(encoding="utf-8")
 API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-HTML = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+HTML = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 assert '#define FW_VERSION "v3.28.3"' in INO
 

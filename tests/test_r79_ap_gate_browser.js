@@ -3,7 +3,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const { launchBrowser } = require('./browser_test_runtime');
 const root = path.resolve(__dirname, '..');
-const html = fs.readFileSync(process.env.DASHBOARD_HTML_PATH || path.join(root, 'dashboard_source.html'), 'utf8');
+const html = fs.readFileSync(process.env.DASHBOARD_HTML_PATH || path.join(root, 'web/en/dashboard_source.html'), 'utf8');
 async function checkDashboard(html, variant) {
   const browser = await launchBrowser();
   try {

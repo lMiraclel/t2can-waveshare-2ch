@@ -124,7 +124,7 @@ function array(header, name) {
   assert(match, name + ' byte array missing');
   return Buffer.from(match[1].match(/0x[\da-f]+/gi).map(v => parseInt(v, 16)));
 }
-const source = fs.readFileSync(path.join(root, 'dashboard_source.html'), 'utf8');
+const source = fs.readFileSync(path.join(root, 'web/en/dashboard_source.html'), 'utf8');
 const embedded = zlib.gunzipSync(array(fs.readFileSync(path.join(root, 'index_html.h'), 'utf8'), 'INDEX_HTML_GZ')).toString();
 const fontHeader = fs.readFileSync(path.join(root, 'lab_fonts.h'), 'utf8');
 const fonts = {

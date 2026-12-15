@@ -46,6 +46,6 @@ assert len(blob) < builder.MAX_EMBEDDED_GZIP_BYTES, len(blob)
 html = gzip.decompress(blob).decode('utf-8')
 assert '<!DOCTYPE html>' in html or '<!doctype html>' in html.lower()
 assert 'TESLA UNLOCK' in html
-expected = builder.minify_dashboard((root/'dashboard_source.html').read_text(encoding='utf-8'))
+expected = builder.minify_dashboard((root/'web/en/dashboard_source.html').read_text(encoding='utf-8'))
 assert html == expected, 'index_html.h is stale relative to dashboard_source.html'
 print(f'v3.6d9a2 binary-size contract OK (embedded gzip={len(blob)} bytes)')

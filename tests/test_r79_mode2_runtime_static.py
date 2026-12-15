@@ -5,7 +5,7 @@ ino = next(root.glob('*.ino')).read_text()
 logic = (root / 'vehicle_logic.h').read_text()
 runtime = (root / 'can_runtime.h').read_text()
 api = (root / 'web_api.h').read_text()
-html = (root / 'dashboard_source.html').read_text()
+html = (root / 'web/en/dashboard_source.html').read_text()
 
 assert '#include "r79_mode2_pure.h"' in ino
 for token in (

@@ -6,7 +6,7 @@ INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
 LOGIC = (ROOT / "vehicle_logic.h").read_text(encoding="utf-8")
 RUNTIME = (ROOT / "can_runtime.h").read_text(encoding="utf-8")
 API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 
 assert '#include "ap_display_hold_pure.h"' in INO

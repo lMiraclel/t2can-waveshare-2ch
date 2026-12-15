@@ -15,7 +15,7 @@ class R79Contracts(unittest.TestCase):
 
         root = Path(__file__).resolve().parents[1]
         api = (root / 'web_api.h').read_text()
-        html = (root / 'dashboard_source.html').read_text()
+        html = (root / 'web/en/dashboard_source.html').read_text()
         logic = (root / 'vehicle_logic.h').read_text()
 
         for key in ('fixedPolicy', 'transport', 'periodic', 'bit18Mode', 'bit18ModeName',
@@ -50,7 +50,7 @@ class R79Contracts(unittest.TestCase):
         logic = (root / 'vehicle_logic.h').read_text()
         runtime = (root / 'can_runtime.h').read_text()
         api = (root / 'web_api.h').read_text()
-        html = (root / 'dashboard_source.html').read_text()
+        html = (root / 'web/en/dashboard_source.html').read_text()
 
         assert '#include "r79_fixed_policy_pure.h"' in ino
         for token in (
@@ -193,7 +193,7 @@ class R79Contracts(unittest.TestCase):
         logic = (ROOT/'vehicle_logic.h').read_text()
         runtime = (ROOT/'can_runtime.h').read_text()
         web = (ROOT/'web_api.h').read_text()
-        dash = (ROOT/'dashboard_source.html').read_text()
+        dash = (ROOT/'web/en/dashboard_source.html').read_text()
         dm = (ROOT/'driver_monitor_capture.h').read_text()
         pure = (ROOT/'driver_monitor_capture_pure.h').read_text()
 
@@ -229,7 +229,7 @@ class R79Contracts(unittest.TestCase):
         vl = (ROOT / 'vehicle_logic.h').read_text()
         cr = (ROOT / 'can_runtime.h').read_text()
         web = (ROOT / 'web_api.h').read_text()
-        dash = (ROOT / 'dashboard_source.html').read_text()
+        dash = (ROOT / 'web/en/dashboard_source.html').read_text()
 
         assert '#include <esp_timer.h>' not in ino
 
@@ -283,7 +283,7 @@ class R79Contracts(unittest.TestCase):
         cc = (ROOT / 'can_core.h').read_text().replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         cr = (ROOT / 'can_runtime.h').read_text()
         web = (ROOT / 'web_api.h').read_text()
-        dash = (ROOT / 'dashboard_source.html').read_text()
+        dash = (ROOT / 'web/en/dashboard_source.html').read_text()
         fixed = (ROOT / 'r79_fixed_policy_pure.h').read_text()
 
         assert 'R79_FIXED_FAST_WAIT_MS_PURE = 2u' in fixed
@@ -341,7 +341,7 @@ class R79Contracts(unittest.TestCase):
         ino = next(R.glob('*.ino')).read_text()
         vl = (R / 'vehicle_logic.h').read_text()
         api = (R / 'web_api.h').read_text()
-        dash = (R / 'dashboard_source.html').read_text()
+        dash = (R / 'web/en/dashboard_source.html').read_text()
         fixed = (R / 'r79_fixed_policy_pure.h').read_text()
 
         assert 'R79_FIXED_FAST_WAIT_MS_PURE = 2u' in fixed

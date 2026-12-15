@@ -3,7 +3,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
-html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 profile = (root / 'vehicle_profile.h').read_text(encoding='utf-8')
 forward = (root / 't2can_forward.h').read_text(encoding='utf-8')
 ino_files = list(root.glob('*.ino'))

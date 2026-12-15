@@ -1,6 +1,6 @@
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
-d=(R/'dashboard_source.html').read_text()
+d=(R/'web/en/dashboard_source.html').read_text()
 a=(R/'web_api.h').read_text()
 c=(R/'can_core.h').read_text()
 v4=(R/'nag_human_v4_pure.h').read_text()

@@ -47,7 +47,7 @@ class NagTsl9Contracts(unittest.TestCase):
         PROFILE = (ROOT / "vehicle_profile.h").read_text(encoding="utf-8")
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         RUNTIME = (ROOT / "can_runtime.h").read_text(encoding="utf-8")
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
         selectable = PROFILE.split(
             "static inline bool vehicleProfileLegacyTsl9RouteSelectable", 1
@@ -118,7 +118,7 @@ class NagTsl9Contracts(unittest.TestCase):
         core = (root / 'can_core.h').read_text().replace('#include "mode_h_runtime.h"', (root / "mode_h_runtime.h").read_text())
         runtime = (root / 'can_runtime.h').read_text()
         api = (root / 'web_api.h').read_text()
-        html = (root / 'dashboard_source.html').read_text()
+        html = (root / 'web/en/dashboard_source.html').read_text()
 
         assert '#include "tsl9_hands_on_0x399_pure.h"' in ino
         assert 'uint8_t  method;' in core
@@ -231,7 +231,7 @@ class NagTsl9Contracts(unittest.TestCase):
 
             def test_independent_api_and_dashboard_are_removed(self):
                 api = (ROOT / "web_api.h").read_text()
-                html = (ROOT / "dashboard_source.html").read_text()
+                html = (ROOT / "web/en/dashboard_source.html").read_text()
                 self.assertNotIn('/api/ap-right-scroll', api)
                 self.assertNotIn('panelApRightScroll', html)
                 self.assertIn('id="tsl9InputMode"', html)
@@ -252,7 +252,7 @@ class NagTsl9Contracts(unittest.TestCase):
         logic = (root / 'vehicle_logic.h').read_text()
         runtime = (root / 'can_runtime.h').read_text()
         api = (root / 'web_api.h').read_text()
-        dash = (root / 'dashboard_source.html').read_text()
+        dash = (root / 'web/en/dashboard_source.html').read_text()
 
         assert '#include "tsl9_input_scheduler_pure.h"' in ino
         assert '#include "tsl9_input_scheduler_pure.h"' in ino
@@ -492,7 +492,7 @@ class NagTsl9Contracts(unittest.TestCase):
                 cls.logic = (ROOT / "vehicle_logic.h").read_text()
                 cls.runtime = (ROOT / "can_runtime.h").read_text()
                 cls.api = (ROOT / "web_api.h").read_text()
-                cls.dashboard = (ROOT / "dashboard_source.html").read_text()
+                cls.dashboard = (ROOT / "web/en/dashboard_source.html").read_text()
 
             def test_timer_scheduler_is_the_single_right_scroll_owner(self):
                 self.assertIn('#include "tsl9_input_scheduler_pure.h"', self.ino)

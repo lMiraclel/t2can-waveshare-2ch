@@ -3,7 +3,7 @@ root=Path(__file__).resolve().parents[1]
 logic=(root/'vehicle_logic.h').read_text()
 runtime=(root/'can_runtime.h').read_text()
 api=(root/'web_api.h').read_text()
-html=(root/'dashboard_source.html').read_text()
+html=(root/'web/en/dashboard_source.html').read_text()
 ino=next(root.glob('*.ino')).read_text()
 pure=(root/'auto_lane_change_enable_pure.h').read_text() if (root/'auto_lane_change_enable_pure.h').exists() else ''
 assert '#define FW_VERSION "v3.28.3"' in ino

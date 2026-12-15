@@ -19,7 +19,7 @@ class ApSessionContracts(unittest.TestCase):
         LOGIC = (ROOT / "vehicle_logic.h").read_text(encoding="utf-8")
         RUNTIME = (ROOT / "can_runtime.h").read_text(encoding="utf-8")
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 
         assert '#include "ap_display_hold_pure.h"' in INO
@@ -61,7 +61,7 @@ class ApSessionContracts(unittest.TestCase):
         runtime=(ROOT/'can_runtime.h').read_text()
         logic=(ROOT/'vehicle_logic.h').read_text()
         api=(ROOT/'web_api.h').read_text()
-        dash=(ROOT/'dashboard_source.html').read_text()
+        dash=(ROOT/'web/en/dashboard_source.html').read_text()
         ulc=(ROOT/'ulc_compositor_pure.h').read_text()
         # Confirm-Free is fixed to the production CAN-B 0x3F8 compositor.
         assert 'ulcNoConfirmBusSelectablePure' not in ulc

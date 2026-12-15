@@ -2,7 +2,7 @@ from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 
 # The production page has no 50 px mock iPhone status bar. Content therefore

@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
 API = (ROOT / "web_api.h").read_text(encoding="utf-8")
-DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 PURE = (ROOT / "tsl9_hands_on_0x399_pure.h").read_text(encoding="utf-8")
 
 assert "nagMethodResolveForCapabilitiesPure" in PURE

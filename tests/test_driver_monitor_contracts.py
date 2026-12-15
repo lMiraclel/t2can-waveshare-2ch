@@ -23,7 +23,7 @@ class DriverMonitorContracts(unittest.TestCase):
         cap = (root / 'driver_monitor_capture.h').read_text(encoding='utf-8')
         runtime = (root / 'can_runtime.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 
         # Universal fixed-window, read-only driver-monitor recorder.
         for token in ['DRIVER_MONITOR_PRE_MS = 2000', 'DRIVER_MONITOR_POST_MS = 5000',
@@ -72,7 +72,7 @@ class DriverMonitorContracts(unittest.TestCase):
         cap = (root / 'driver_monitor_capture.h').read_text(encoding='utf-8')
         pure = (root / 'driver_monitor_capture_pure.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 
         assert 'driverMonitorCaptureInit();' in ino
         assert 'if (activeProfileIsYl()) driverMonitorCaptureInit();' not in ino
@@ -109,7 +109,7 @@ class DriverMonitorContracts(unittest.TestCase):
         ino = next(ROOT.glob("*.ino")).read_text()
         vl = (ROOT / "vehicle_logic.h").read_text()
         web = (ROOT / "web_api.h").read_text()
-        dash = (ROOT / "dashboard_source.html").read_text()
+        dash = (ROOT / "web/en/dashboard_source.html").read_text()
         core = (ROOT / "can_core.h").read_text().replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
 
         assert '#include "r79_dms_composition_pure.h"' in ino
@@ -141,7 +141,7 @@ class DriverMonitorContracts(unittest.TestCase):
         vp = (ROOT / "vehicle_profile.h").read_text(encoding="utf-8")
         vl = (ROOT / "vehicle_logic.h").read_text(encoding="utf-8")
         web = (ROOT / "web_api.h").read_text(encoding="utf-8")
-        dash = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        dash = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
         assert "vehicleProfileDmsNagSupported" in vp
         assert "return vehicleProfileEuUnlockSupported(id, topology);" in vp

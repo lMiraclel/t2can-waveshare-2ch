@@ -5,7 +5,7 @@ logic = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
 runtime = (root / 'can_runtime.h').read_text(encoding='utf-8')
 capture = (root / 'can_research_capture.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
-html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 ino_files = list(root.glob('*.ino'))
 assert len(ino_files) == 1
 ino = ino_files[0].read_text(encoding='utf-8')

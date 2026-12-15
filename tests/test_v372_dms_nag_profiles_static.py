@@ -4,7 +4,7 @@ ROOT = Path(__file__).resolve().parents[1]
 vp = (ROOT / "vehicle_profile.h").read_text(encoding="utf-8")
 vl = (ROOT / "vehicle_logic.h").read_text(encoding="utf-8")
 web = (ROOT / "web_api.h").read_text(encoding="utf-8")
-dash = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+dash = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 assert "vehicleProfileDmsNagSupported" in vp
 assert "return vehicleProfileEuUnlockSupported(id, topology);" in vp

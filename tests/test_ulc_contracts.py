@@ -60,7 +60,7 @@ class UlcContracts(unittest.TestCase):
         logic=(root/'vehicle_logic.h').read_text()
         runtime=(root/'can_runtime.h').read_text()
         api=(root/'web_api.h').read_text()
-        html=(root/'dashboard_source.html').read_text()
+        html=(root/'web/en/dashboard_source.html').read_text()
         ino=next(root.glob('*.ino')).read_text()
         pure=(root/'auto_lane_change_enable_pure.h').read_text() if (root/'auto_lane_change_enable_pure.h').exists() else ''
         # Confirm-Free must be AP-active, not NOA-only.
@@ -104,7 +104,7 @@ class UlcContracts(unittest.TestCase):
         ROOT = Path(__file__).resolve().parents[1]
         vl = (ROOT / "vehicle_logic.h").read_text()
         web = (ROOT / "web_api.h").read_text()
-        dash = (ROOT / "dashboard_source.html").read_text()
+        dash = (ROOT / "web/en/dashboard_source.html").read_text()
         ino = next(ROOT.glob("*.ino")).read_text()
 
         assert '#include "ulc_compositor_pure.h"' in ino
@@ -129,7 +129,7 @@ class UlcContracts(unittest.TestCase):
         ino = next(r.glob('*.ino')).read_text(errors='ignore')
         vl = (r/'vehicle_logic.h').read_text(errors='ignore')
         web = (r/'web_api.h').read_text(errors='ignore')
-        html = (r/'dashboard_source.html').read_text(errors='ignore')
+        html = (r/'web/en/dashboard_source.html').read_text(errors='ignore')
         pure = (r/'ulc_compositor_pure.h').read_text(errors='ignore')
 
         assert 'ULC_NO_CONFIRM_TIMING_AP_ACTIVE_ONLY_PURE' in pure
@@ -155,7 +155,7 @@ class UlcContracts(unittest.TestCase):
         cap = (root / 'can_research_capture.h').read_text(encoding='utf-8')
         pure = (root / 'can_research_capture_pure.h').read_text(encoding='utf-8')
         api = (root / 'web_api.h').read_text(encoding='utf-8')
-        html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+        html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 
         assert 'RESEARCH_CAPTURE_MODE_ULC_CONFIRM = 3' in cap
         assert 'RESEARCH_CAPTURE_ULC_CONFIRM_PRE_MS = 3000' in cap
@@ -191,7 +191,7 @@ class UlcContracts(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         logic = (root/'vehicle_logic.h').read_text()
         api = (root/'web_api.h').read_text()
-        html = (root/'dashboard_source.html').read_text()
+        html = (root/'web/en/dashboard_source.html').read_text()
         ino = next(root.glob('*.ino')).read_text()
         pure = (root/'auto_lane_change_enable_pure.h').read_text()
 

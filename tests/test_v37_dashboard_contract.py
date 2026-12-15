@@ -5,7 +5,7 @@ import unittest
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DASHBOARD = (ROOT / "dashboard_source.html").read_text()
+DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text()
 
 
 class InputCollector(HTMLParser):

@@ -5,7 +5,7 @@ const { launchBrowser } = require('./browser_test_runtime');
 
 const root = path.resolve(__dirname, '..');
 const html = fs.readFileSync(
-  process.env.DASHBOARD_HTML_PATH || path.join(root, 'dashboard_source.html'),
+  process.env.DASHBOARD_HTML_PATH || path.join(root, 'web/en/dashboard_source.html'),
   'utf8',
 );
 async function main(html) {

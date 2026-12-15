@@ -4,7 +4,7 @@ R = Path(__file__).resolve().parents[1]
 ino = next(R.glob('*.ino')).read_text()
 vl = (R / 'vehicle_logic.h').read_text()
 api = (R / 'web_api.h').read_text()
-dash = (R / 'dashboard_source.html').read_text()
+dash = (R / 'web/en/dashboard_source.html').read_text()
 fixed = (R / 'r79_fixed_policy_pure.h').read_text()
 
 assert '#define FW_VERSION "v3.28.3"' in ino

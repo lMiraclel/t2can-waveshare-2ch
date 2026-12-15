@@ -101,7 +101,7 @@ class ModeHContracts(unittest.TestCase):
         ino = next(root.glob('*.ino')).read_text(errors='ignore')
         core = (root/'can_core.h').read_text(errors='ignore').replace('#include "mode_h_runtime.h"', (root / "mode_h_runtime.h").read_text())
         api = (root/'web_api.h').read_text(errors='ignore')
-        dash = (root/'dashboard_source.html').read_text(errors='ignore')
+        dash = (root/'web/en/dashboard_source.html').read_text(errors='ignore')
         forward = (root/'t2can_forward.h').read_text(errors='ignore')
         v2 = (root/'tests/fixtures/mode_h_legacy/nag_human_v2_pure.h').read_text(errors='ignore')
         v3 = (root/'tests/fixtures/mode_h_legacy/nag_human_v3_pure.h').read_text(errors='ignore')
@@ -154,7 +154,7 @@ class ModeHContracts(unittest.TestCase):
         core = (root / 'can_core.h').read_text(encoding='utf-8').replace('#include "mode_h_runtime.h"', (root / "mode_h_runtime.h").read_text())
         vehicle = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
         web = (root / 'web_api.h').read_text(encoding='utf-8')
-        dash = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+        dash = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
         fixed = (root / 'r79_fixed_policy_pure.h').read_text(encoding='utf-8')
 
         assert 'H_VARIANT_REV3' not in variant
@@ -187,7 +187,7 @@ class ModeHContracts(unittest.TestCase):
         core = (root / 'can_core.h').read_text(errors='ignore').replace('#include "mode_h_runtime.h"', (root / "mode_h_runtime.h").read_text())
         v3 = (root / 'tests/fixtures/mode_h_legacy/nag_human_v3_pure.h').read_text(errors='ignore')
         fixed = (root / 'r79_fixed_policy_pure.h').read_text(errors='ignore')
-        dash = (root / 'dashboard_source.html').read_text(errors='ignore')
+        dash = (root / 'web/en/dashboard_source.html').read_text(errors='ignore')
 
         assert 'R79_FIXED_FAST_WAIT_MS_PURE = 2u' in fixed
         assert 'R79_FIXED_QUIET_DELAY_MS_PURE = 150u' in fixed
@@ -210,7 +210,7 @@ class ModeHContracts(unittest.TestCase):
         ino = next(ROOT.glob('*.ino')).read_text()
         core = (ROOT/'can_core.h').read_text().replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         web = (ROOT/'web_api.h').read_text()
-        dash = (ROOT/'dashboard_source.html').read_text()
+        dash = (ROOT/'web/en/dashboard_source.html').read_text()
         variant = (ROOT/'mode_h_pure.h').read_text()
 
         assert 'H_STOP_HARD_PAUSE' in variant and 'H_STOP_STOCK_CARRIER' in variant
@@ -234,7 +234,7 @@ class ModeHContracts(unittest.TestCase):
         """Retained from test_v36e2_mode_h_dashboard_static.py."""
         from pathlib import Path
         R=Path(__file__).resolve().parents[1]
-        d=(R/'dashboard_source.html').read_text()
+        d=(R/'web/en/dashboard_source.html').read_text()
         a=(R/'web_api.h').read_text()
         c=(R/'can_core.h').read_text().replace('#include "mode_h_runtime.h"', (R / "mode_h_runtime.h").read_text())
         v4=(R/'mode_h_pure.h').read_text()
@@ -261,7 +261,7 @@ class ModeHContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASHBOARD = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
 
@@ -331,7 +331,7 @@ class ModeHContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASHBOARD = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
 

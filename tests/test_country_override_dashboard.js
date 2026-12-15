@@ -89,7 +89,7 @@ async function check(html, label) {
 }
 
 (async () => {
-    await check(fs.readFileSync(path.join(root, 'dashboard_source.html'), 'utf8'), 'source');
+    await check(fs.readFileSync(path.join(root, 'web/en/dashboard_source.html'), 'utf8'), 'source');
     if (!process.env.COUNTRY_DASHBOARD_SOURCE_ONLY) {
       const header = fs.readFileSync(path.join(root, 'index_html.h'), 'utf8');
       const data = header.match(/INDEX_HTML_GZ\[\][^{]*\{([\s\S]*?)\};/)[1];

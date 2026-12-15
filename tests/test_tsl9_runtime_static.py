@@ -5,7 +5,7 @@ ino = next(root.glob('*.ino')).read_text()
 core = (root / 'can_core.h').read_text()
 runtime = (root / 'can_runtime.h').read_text()
 api = (root / 'web_api.h').read_text()
-html = (root / 'dashboard_source.html').read_text()
+html = (root / 'web/en/dashboard_source.html').read_text()
 
 assert '#include "tsl9_hands_on_0x399_pure.h"' in ino
 assert 'uint8_t  method;' in core

@@ -19,7 +19,7 @@ def embedded_dashboard() -> str:
 class MobileSelectGuardContract(unittest.TestCase):
     def test_source_and_embedded_dashboard_block_native_reopen(self):
         documents = {
-            "source": (ROOT / "dashboard_source.html").read_text(encoding="utf-8"),
+            "source": (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8"),
             "embedded": embedded_dashboard(),
         }
         for name, html in documents.items():

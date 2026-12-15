@@ -11,10 +11,10 @@ production_files = [
     root / "can_runtime.h",
     root / "vehicle_logic.h",
     root / "web_api.h",
-    root / "dashboard_source.html",
+    root / "web/en/dashboard_source.html",
 ]
 production = "\n".join(path.read_text(encoding="utf-8") for path in production_files)
-dashboard = (root / "dashboard_source.html").read_text(encoding="utf-8")
+dashboard = (root / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 # Removal contract: the failed AP Aggressiveness experiment must not leave any
 # runtime, API, persistence, trace, or dashboard integration behind.

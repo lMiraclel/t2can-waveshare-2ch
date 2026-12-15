@@ -29,7 +29,7 @@ class Head(HTMLParser):
 
 class HomeScreenIcon(unittest.TestCase):
     def test_source_and_shipped_dashboard_advertise_local_icon(self):
-        for html in ((ROOT / "dashboard_source.html").read_text(),
+        for html in ((ROOT / "web/en/dashboard_source.html").read_text(),
                      gzip.decompress(embedded_bytes(ROOT / "index_html.h")).decode()):
             with self.subTest(shipped=html.startswith("<!DOCTYPE html>\n<html")):
                 head = Head()

@@ -3,7 +3,7 @@ const fs = require('fs');
 const path = require('path');
 
 const root = path.resolve(__dirname, '..');
-const dashboard = fs.readFileSync(path.join(root, 'dashboard_source.html'), 'utf8');
+const dashboard = fs.readFileSync(path.join(root, 'web/en/dashboard_source.html'), 'utf8');
 
 function extractFunction(name) {
   const marker = `function ${name}(`;

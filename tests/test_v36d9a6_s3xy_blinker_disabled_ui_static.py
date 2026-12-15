@@ -3,7 +3,7 @@ R=Path(__file__).resolve().parents[1]
 s=(R/'s3xy_ble.h').read_text()
 v=(R/'vehicle_logic.h').read_text()
 f=(R/'t2can_forward.h').read_text()
-d=(R/'dashboard_source.html').read_text()
+d=(R/'web/en/dashboard_source.html').read_text()
 ino=next(R.glob('*.ino')).read_text()
 assert '#define FW_VERSION "v3.28.3"' in ino
 # Existing persisted IDs remain stable; new actions append only.

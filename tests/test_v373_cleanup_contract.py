@@ -6,7 +6,7 @@ logic = (root / "vehicle_logic.h").read_text()
 runtime = (root / "can_runtime.h").read_text()
 api = (root / "web_api.h").read_text()
 forward = (root / "t2can_forward.h").read_text()
-dashboard = (root / "dashboard_source.html").read_text()
+dashboard = (root / "web/en/dashboard_source.html").read_text()
 firmware = logic + runtime + api + forward
 all_source = firmware + "".join(
     path.read_text()

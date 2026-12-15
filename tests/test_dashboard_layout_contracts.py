@@ -42,7 +42,7 @@ class DashboardLayoutContracts(unittest.TestCase):
 
         class HomeScreenIcon(unittest.TestCase):
             def test_source_and_shipped_dashboard_advertise_local_icon(self):
-                for html in ((ROOT / "dashboard_source.html").read_text(),
+                for html in ((ROOT / "web/en/dashboard_source.html").read_text(),
                              gzip.decompress(embedded_bytes(ROOT / "index_html.h")).decode()):
                     with self.subTest(shipped=html.startswith("<!DOCTYPE html>\n<html")):
                         head = Head()
@@ -88,7 +88,7 @@ class DashboardLayoutContracts(unittest.TestCase):
         class MobileSelectGuardContract(unittest.TestCase):
             def test_source_and_embedded_dashboard_block_native_reopen(self):
                 documents = {
-                    "source": (ROOT / "dashboard_source.html").read_text(encoding="utf-8"),
+                    "source": (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8"),
                     "embedded": embedded_dashboard(),
                 }
                 for name, html in documents.items():
@@ -114,7 +114,7 @@ class DashboardLayoutContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 
         # The production page has no 50 px mock iPhone status bar. Content therefore
@@ -203,7 +203,7 @@ class DashboardLayoutContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
         INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
 
@@ -254,7 +254,7 @@ class DashboardLayoutContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASHBOARD = (ROOT / "dashboard_source.html").read_text()
+        DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text()
 
 
         class InputCollector(HTMLParser):
@@ -335,7 +335,7 @@ class DashboardLayoutContracts(unittest.TestCase):
 
 
         ROOT = Path(__file__).resolve().parents[1]
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
         API = (ROOT / "web_api.h").read_text(encoding="utf-8")
 
 

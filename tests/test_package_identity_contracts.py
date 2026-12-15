@@ -81,7 +81,7 @@ class PackageIdentityContracts(unittest.TestCase):
         ino=next(ROOT.glob('*.ino')).read_text(errors='ignore')
         changelog=(ROOT/'docs/guides/FIRMWARE_CHANGELOG.md').read_text(errors='ignore')
         validation=(ROOT/'docs/guides/FIRMWARE_VALIDATION.md').read_text(errors='ignore')
-        html=(ROOT/'dashboard_source.html').read_text(errors='ignore')
+        html=(ROOT/'web/en/dashboard_source.html').read_text(errors='ignore')
 
         assert 'T2CAN_2027_FULL_BLEED' in html
         assert 'T2CAN_V38_DETAIL_COMPONENTS' in html
@@ -99,7 +99,7 @@ class PackageIdentityContracts(unittest.TestCase):
         ROOT = Path(__file__).resolve().parents[1]
         INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
-        DASHBOARD = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASHBOARD = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
 
 
         assert "nagCfgVersion < 18u" in CORE
@@ -120,7 +120,7 @@ class PackageIdentityContracts(unittest.TestCase):
         INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
         CORE = (ROOT / "can_core.h").read_text(encoding="utf-8").replace('#include "mode_h_runtime.h"', (ROOT / "mode_h_runtime.h").read_text())
         VARIANT = (ROOT / "mode_h_pure.h").read_text(encoding="utf-8")
-        DASH = (ROOT / "dashboard_source.html").read_text(encoding="utf-8")
+        DASH = (ROOT / "web/en/dashboard_source.html").read_text(encoding="utf-8")
         WEB = (ROOT / "web_api.h").read_text(encoding="utf-8")
         CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf-8")
         VALIDATION = (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text(encoding="utf-8")

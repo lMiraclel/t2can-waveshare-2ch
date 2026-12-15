@@ -6,7 +6,7 @@ variant = (root / 'nag_mode_h_variant_pure.h').read_text(encoding='utf-8')
 core = (root / 'can_core.h').read_text(encoding='utf-8')
 vehicle = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
 web = (root / 'web_api.h').read_text(encoding='utf-8')
-dash = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+dash = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 fixed = (root / 'r79_fixed_policy_pure.h').read_text(encoding='utf-8')
 
 assert '#define FW_VERSION "v3.28.3"' in ino

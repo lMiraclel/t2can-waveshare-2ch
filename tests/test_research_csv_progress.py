@@ -3,7 +3,7 @@ import re
 import subprocess
 
 root = Path(__file__).resolve().parents[1]
-html = (root / 'dashboard_source.html').read_text(encoding='utf-8')
+html = (root / 'web/en/dashboard_source.html').read_text(encoding='utf-8')
 match = re.search(r'function researchCsvIsDataRow\(line\)\{[^}]+\}', html)
 assert match, 'researchCsvIsDataRow helper missing'
 fn = match.group(0)

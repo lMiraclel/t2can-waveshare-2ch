@@ -3,7 +3,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 vl = (ROOT / "vehicle_logic.h").read_text()
 web = (ROOT / "web_api.h").read_text()
-dash = (ROOT / "dashboard_source.html").read_text()
+dash = (ROOT / "web/en/dashboard_source.html").read_text()
 ino = next(ROOT.glob("*.ino")).read_text()
 
 assert '#include "ulc_policy_pure.h"' in ino

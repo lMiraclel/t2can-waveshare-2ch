@@ -1,7 +1,7 @@
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
-dash = (root / 'dashboard_source.html').read_text(errors='ignore')
+dash = (root / 'web/en/dashboard_source.html').read_text(errors='ignore')
 
 # b18 root cause: setApDriveRegen lived in the first/global script but called
 # applyFeatures()/refreshFeatures(), which are local to the later profile IIFE.
