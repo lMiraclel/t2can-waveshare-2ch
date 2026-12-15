@@ -1,0 +1,230 @@
+
+/* ═══════════════════════════════════════════════════════════════════════════
+   iOS grouped look — presentation only.
+   No element ids, routes, data-* contracts or handlers are changed here.
+   ═══════════════════════════════════════════════════════════════════════════ */
+body.t2-2027{
+  --bg:#f2f2f7;--surf:#ffffff;--card:#ffffff;--line:rgba(60,60,67,.115);
+  --field:#f2f2f7;--field-ink:#0b0b0f;--muted:#72727a;--muted2:#8e8e93;
+  --nav:rgba(255,255,255,.86);--ok:#1faa4b;--blue:#0a84ff;--red:#ff3b30;--amber:#f08c00;
+  --accent:#0a84ff;--accent-rgb:10,132,255;
+  --ios-blue:#0a84ff;--ios-green:#34c759;--ios-red:#ff3b30;--ios-orange:#ff9f0a;
+  --ios-purple:#af52de;--ios-teal:#30b0c7;--ios-indigo:#5e5ce6;--ios-gray:#8e8e93;
+  --tile:#8e8e93;--tile-ic:none;
+}
+body.t2-2027[data-ap="NOA"],body.t2-2027[data-ap="AUTOSTEER"],body.t2-2027[data-ap="STANDBY"]{
+  --field:#f2f2f7;--field-ink:#0b0b0f;
+}
+:root[data-theme="dark"] body.t2-2027{
+  --bg:#000;--surf:#1c1c1e;--card:#1c1c1e;--line:rgba(255,255,255,.11);
+  --field:#000;--field-ink:#f2f2f7;--muted:#9a9aa2;--nav:rgba(28,28,30,.84);
+  --ok:#32d74b;--blue:#0a84ff;--red:#ff453a;--amber:#ffd60a;--accent:#0a84ff;
+}
+:root[data-theme="dark"] body.t2-2027[data-ap="NOA"],
+:root[data-theme="dark"] body.t2-2027[data-ap="AUTOSTEER"],
+:root[data-theme="dark"] body.t2-2027[data-ap="STANDBY"]{--field:#000;--field-ink:#f2f2f7}
+
+/* ── chrome ─────────────────────────────────────────────────────────────── */
+body.t2-2027 .globaltop{
+  height:calc(46px + env(safe-area-inset-top));padding:env(safe-area-inset-top) 16px 0;
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border:0;
+  backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px);
+}
+body.t2-2027 .globaltop .logo{font-size:12px;font-weight:700;letter-spacing:.14em;opacity:.5}
+body.t2-2027 .globaltop .live{height:28px;padding:0 11px;border-radius:14px;background:var(--card);
+  border:1px solid var(--line);font-size:11px;font-weight:600;color:var(--field-ink)}
+body.t2-2027 .globaltop .live:before{width:7px;height:7px}
+
+body.t2-2027 .page{padding-left:16px;padding-right:16px;padding-top:calc(46px + 8px + env(safe-area-inset-top));
+  padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+body.t2-2027 .page[data-page="home"]{padding-top:calc(46px + 6px + env(safe-area-inset-top))}
+
+body.t2-2027 .pageTitle,body.t2-2027 .page[data-page="lab"] .pageTitle{
+  margin:12px 2px 4px;font-size:34px;line-height:1.08;font-weight:700;letter-spacing:-.035em;color:var(--field-ink)}
+body.t2-2027 .pageSub,body.t2-2027 .page[data-page="lab"] .pageSub{
+  margin:0 2px 14px;font-size:13px;line-height:1.45;color:var(--muted);opacity:1}
+
+/* section headers read like iOS grouped headers */
+body.t2-2027 .sectionhead{padding:18px 4px 8px;margin:0;align-items:center}
+body.t2-2027 .sectiontitle{font-size:13px;font-weight:600;letter-spacing:.01em;color:var(--muted);text-transform:none}
+body.t2-2027 .sectionnote{font-size:12px;color:var(--muted);opacity:1}
+body.t2-2027 .detailSectionLabel,body.t2-2027 .subhead{margin:22px 4px 7px;font-size:12px;font-weight:600;color:var(--muted);opacity:1}
+
+body.t2-2027 .card,body.t2-2027 .device,body.t2-2027 .empty{
+  background:var(--card);border:0;border-radius:20px;color:var(--field-ink);
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.10)}
+
+/* ── home: hero ────────────────────────────────────────────────────────── */
+body.t2-2027 .hero{padding:2px 4px 14px}
+body.t2-2027 .modeRow{height:auto;font-size:13px;font-weight:600;color:var(--muted)}
+body.t2-2027 .apStateDot{width:7px;height:7px}
+body.t2-2027 .mode,body.t2-2027 .page[data-page="home"] .mode{
+  margin:10px 0 8px;font-size:clamp(46px,15.5vw,60px);line-height:.94;font-weight:280;letter-spacing:-.045em}
+body.t2-2027 .modeSub{font-size:13px;color:var(--muted);opacity:1}
+body.t2-2027 .metrics,body.t2-2027 #homeMetrics{
+  grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:0;margin-top:18px;padding:0;
+  background:var(--card);border:0;border-radius:18px;overflow:hidden;
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.10)}
+body.t2-2027 .metric,body.t2-2027 #homeMetrics .metric{
+  padding:12px 6px 13px;background:transparent;border-top:0;text-align:center;position:relative}
+body.t2-2027 .metric + .metric:before{content:"";position:absolute;left:0;top:14px;bottom:14px;width:1px;background:var(--line)}
+body.t2-2027 .metric .v,body.t2-2027 #homeMetrics .metric .v{margin:0 0 3px;font-size:22px;font-weight:650;letter-spacing:-.03em}
+body.t2-2027 .metric .k{margin:0;font-size:11px;font-weight:500;color:var(--muted);opacity:1}
+body.t2-2027 .mode.compact{font-size:26px}
+
+/* ── home: quick feature tiles (2 columns, icon + switch) ───────────────── */
+body.t2-2027 .quickStrip,body.t2-2027 #homeQuickStrip{
+  grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px;margin-top:10px}
+body.t2-2027 #homeQuickStrip.tuCols2{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body.t2-2027 .quickMini{
+  position:relative;height:auto;min-height:104px;padding:14px 14px 14px 14px;
+  align-items:flex-start;text-align:left;border-radius:20px;background:var(--card);
+  box-shadow:0 1px 2px rgba(0,0,0,.04),0 8px 24px -12px rgba(0,0,0,.10)}
+body.t2-2027 .quickMini:has(input:checked){background:var(--card);color:var(--field-ink)}
+body.t2-2027 .quickMini::before{
+  content:"";position:absolute;left:14px;top:14px;width:36px;height:36px;border-radius:10px;
+  background-color:var(--tile);background-image:var(--tile-ic);
+  background-repeat:no-repeat;background-position:center;background-size:19px 19px}
+body.t2-2027 .quickMini .qt{
+  display:block;margin:0 56px 0 48px;min-height:0;font-size:14px;font-weight:600;line-height:1.25;
+  white-space:normal;text-align:left;letter-spacing:-.01em}
+body.t2-2027 .quickMini .qs{
+  display:block;margin:4px 0 0 48px;max-width:calc(100% - 48px);font-size:11.5px;line-height:1.3;
+  color:var(--muted);opacity:1;white-space:normal;text-align:left}
+body.t2-2027 .quickMini .toggle{position:absolute;top:16px;right:14px;margin:0}
+
+/* ── home: CAN + R79 cards ─────────────────────────────────────────────── */
+body.t2-2027 .homeInjectionGrid{gap:10px;margin-top:10px}
+body.t2-2027 .homeBus{padding:14px 16px 15px;border-radius:20px}
+body.t2-2027 .homeBusTop{gap:8px}
+body.t2-2027 .homeBusName{font-size:12px;font-weight:600;color:var(--muted)}
+body.t2-2027 .homeBus .badge{font-size:10px;font-weight:650;color:var(--ok);background:rgba(52,199,89,.12);
+  border-radius:8px;padding:3px 7px;letter-spacing:0}
+body.t2-2027 .homeBusVal{margin-top:10px;font-size:26px;font-weight:600;letter-spacing:-.035em}
+body.t2-2027 .homeBusMeta{margin-top:4px;font-size:11px;color:var(--muted);line-height:1.35}
+body.t2-2027 .homeR79Card{padding:16px 16px;border-radius:20px}
+body.t2-2027 .homeFeatureK{font-size:11.5px;font-weight:600;color:var(--muted);letter-spacing:0;text-transform:none}
+body.t2-2027 .homeFeatureV{margin-top:5px;font-size:17px;font-weight:600;letter-spacing:-.02em}
+body.t2-2027 .homeFeatureLast{margin-top:4px;font-size:11.5px;color:var(--muted)}
+body.t2-2027 .homeInjectionStats .homeMetaK{font-size:10.5px;color:var(--muted)}
+body.t2-2027 .homeInjectionStats .homeMetaV{font-size:13px;font-weight:650}
+
+/* ── iOS switch ────────────────────────────────────────────────────────── */
+body.t2-2027 .toggle{width:51px;height:31px}
+body.t2-2027 .track{border-radius:999px;background:rgba(120,120,128,.28);transition:background .22s}
+body.t2-2027 .track:after{left:2px;top:2px;width:27px;height:27px;background:#fff;
+  box-shadow:0 2px 5px rgba(0,0,0,.18),0 0 0 .5px rgba(0,0,0,.04);transition:transform .22s}
+body.t2-2027 .toggle input:checked+.track{background:var(--ios-green)}
+body.t2-2027 .toggle input:checked+.track:after{transform:translateX(20px);background:#fff}
+body.t2-2027 .listrow .toggle input:checked+.track,body.t2-2027 .settingToggleRow .toggle input:checked+.track{background:var(--ios-green)}
+body.t2-2027 .listrow .toggle input:checked+.track:after{background:#fff;transform:translateX(20px)}
+body.t2-2027 .listrow .toggle input:disabled+.track{opacity:.38}
+
+/* ── settings list rows with icon tiles ────────────────────────────────── */
+body.t2-2027 .page[data-page="settings"] > section.card{border-radius:20px}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow{
+  display:grid;grid-template-columns:38px minmax(0,1fr) auto;column-gap:12px;align-items:center;
+  min-height:58px;padding:11px 16px;border:0}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow.settingChoiceRow{
+  display:block;padding:13px 16px 14px}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow > div:first-child{min-width:0;grid-column:2}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow > .rowRight,
+body.t2-2027 .page[data-page="settings"] section.card > .listrow > .chev,
+body.t2-2027 .page[data-page="settings"] section.card > .listrow > label.toggle{grid-column:3;justify-self:end}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow::before{
+  content:"";grid-column:1;width:38px;height:38px;border-radius:10px;
+  background-color:var(--tile);background-image:var(--tile-ic);
+  background-repeat:no-repeat;background-position:center;background-size:19px 19px}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow.settingChoiceRow::before{display:none}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow + .listrow{position:relative;border-top:0}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow + .listrow::after{
+  content:"";position:absolute;top:0;left:66px;right:0;height:1px;background:var(--line)}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow.settingChoiceRow + .listrow::after{left:16px}
+body.t2-2027 .page[data-page="settings"] section.card > .listrow.dangerKeyRow::before{background-color:var(--ios-red)}
+body.t2-2027 .listrow .toggle{margin:0}
+body.t2-2027 .listkey{font-size:15px;font-weight:500;letter-spacing:-.01em}
+body.t2-2027 .listdesc{margin-top:3px;font-size:12px;line-height:1.35;color:var(--muted);opacity:1}
+body.t2-2027 .chev{font-size:19px;opacity:.3;color:var(--field-ink)}
+body.t2-2027 .value{font-size:12.5px;color:var(--muted);opacity:1;font-weight:500}
+
+/* profile card */
+body.t2-2027 .profile{padding:16px}
+body.t2-2027 .profileCompactMain{gap:12px}
+body.t2-2027 .profileBadge{
+  display:grid;place-items:center;width:54px;height:54px;border-radius:14px;flex:0 0 54px;
+  background:#1c1c1e;color:#fff;font-size:15px;font-weight:700;letter-spacing:-.01em;
+  background:var(--field-ink);color:var(--bg)}
+body.t2-2027 .profileEyebrow{font-size:11px;color:var(--muted)}
+body.t2-2027 .profileModel{display:block;margin:3px 0 0;font-size:19px;font-weight:650;letter-spacing:-.02em}
+body.t2-2027 .profileVersion{margin-top:2px;font-size:11.5px;color:var(--muted)}
+body.t2-2027 .profileChangeInline{border:0;border-radius:999px;background:rgba(10,132,255,.12);
+  color:var(--ios-blue);padding:7px 12px;font-size:12px;font-weight:600}
+body.t2-2027 .profileChips{gap:6px;margin-top:12px}
+body.t2-2027 .profileChips span{font-size:11px;font-weight:500;color:var(--muted);
+  background:rgba(120,120,128,.10);border:0;border-radius:8px;padding:5px 8px}
+
+/* setting choice pills */
+body.t2-2027 .settingChoiceButtons{gap:6px;margin-top:10px;padding:3px;border-radius:12px;background:rgba(120,120,128,.10)}
+body.t2-2027 .settingChoiceButtons button{min-height:34px;border-radius:9px;font-size:12px;font-weight:600;color:var(--muted)}
+body.t2-2027 .settingChoiceButtons button[aria-pressed="true"]{background:var(--card);color:var(--field-ink);
+  box-shadow:0 1px 3px rgba(0,0,0,.10)}
+
+/* ── panels ─────────────────────────────────────────────────────────────── */
+body.t2-2027 .paneltop{height:44px}
+body.t2-2027 .paneltitle{font-size:13px;font-weight:600;color:var(--muted)}
+body.t2-2027 .backbtn{color:var(--ios-blue);margin-left:-6px}
+body.t2-2027 .backbtn svg{width:22px;height:22px;stroke-width:2.4}
+body.t2-2027 .panelHero{margin:8px 2px 4px;font-size:32px;font-weight:700;letter-spacing:-.035em}
+body.t2-2027 .panelSub{margin:0 2px 12px;font-size:13px;line-height:1.45;color:var(--muted);opacity:1}
+body.t2-2027 .panel .card{margin-top:12px;border-radius:20px}
+body.t2-2027 .detailRow{min-height:52px;padding:12px 16px}
+body.t2-2027 .detailLeft{font-size:14.5px;font-weight:500}
+body.t2-2027 .field{background:rgba(120,120,128,.08);border-radius:12px;padding:9px 12px}
+body.t2-2027 .field label{font-size:11px;font-weight:500;color:var(--muted)}
+body.t2-2027 .btn,body.t2-2027 .addbtn,body.t2-2027 .done{
+  border:0;border-radius:12px;background:rgba(120,120,128,.12);color:var(--field-ink);font-weight:600}
+
+/* ── floating tab bar with icons ───────────────────────────────────────── */
+body.t2-2027 .bottomnav{
+  bottom:calc(20px + env(safe-area-inset-bottom));height:62px;padding:7px;gap:2px;
+  border-radius:31px;background:var(--nav);border:1px solid var(--line);
+  box-shadow:0 1px 2px rgba(0,0,0,.06),0 14px 34px -10px rgba(0,0,0,.28);
+  backdrop-filter:saturate(180%) blur(22px);-webkit-backdrop-filter:saturate(180%) blur(22px)}
+body.t2-2027 .navbtn{
+  height:48px;padding:0 14px;border-radius:24px;display:flex;flex-direction:column;gap:2px;
+  font-size:10.5px;font-weight:600;color:var(--muted);background:transparent}
+body.t2-2027 .navbtn::before{
+  content:"";width:22px;height:22px;background-repeat:no-repeat;background-position:center;
+  background-size:22px 22px;opacity:.62;transition:opacity .2s}
+body.t2-2027 .navbtn[data-page="home"]::before{background-image:url("__ICON_HOME__")}
+body.t2-2027 .navbtn[data-page="devices"]::before{background-image:url("__ICON_DEVICES__")}
+body.t2-2027 .navbtn[data-page="settings"]::before{background-image:url("__ICON_SETTINGS__")}
+body.t2-2027 .navbtn.active{background:rgba(10,132,255,.11);color:var(--ios-blue)}
+body.t2-2027 .navbtn.active::before{opacity:1;filter:invert(42%) sepia(93%) saturate(3462%) hue-rotate(203deg) brightness(99%) contrast(101%)}
+
+/* ── filters ───────────────────────────────────────────────────────────── */
+body.t2-2027 .t2Filters{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;padding:2px 0 8px;margin:2px 0 0;
+  scrollbar-width:none;-webkit-overflow-scrolling:touch;
+  padding-left:4px;padding-right:16px;
+  mask-image:linear-gradient(90deg,transparent 0,#000 4px,#000 calc(100% - 18px),transparent 100%);
+  -webkit-mask-image:linear-gradient(90deg,transparent 0,#000 4px,#000 calc(100% - 18px),transparent 100%)}
+body.t2-2027 .t2Filters::-webkit-scrollbar{display:none}
+body.t2-2027 .t2Filters button{
+  flex:0 0 auto;border:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:600;
+  background:rgba(120,120,128,.10);color:var(--field-ink);white-space:nowrap}
+body.t2-2027 .t2Filters button[aria-pressed="true"]{background:var(--field-ink);color:var(--bg)}
+body.t2-2027 .t2FilterEmpty{display:none;padding:22px 4px;font-size:13px;color:var(--muted);text-align:center}
+body.t2-2027 .t2Filtered{display:none!important}
+body.t2-2027 .t2Filters + .sectionhead{padding-top:4px}
+body.t2-2027 #t2FilterHead{padding:18px 4px 0}
+body.t2-2027 #t2FilterHead .sectiontitle{font-size:17px;font-weight:650;color:var(--field-ink);letter-spacing:-.015em}
+
+@media(max-width:400px){
+  body.t2-2027 .pageTitle{font-size:31px}
+  body.t2-2027 .quickMini .qt{margin-left:46px;font-size:13.5px}
+  body.t2-2027 .quickMini .qs{margin-left:46px;max-width:calc(100% - 46px)}
+  body.t2-2027 .navbtn{padding:0 11px}
+}
+
+/* the original "Features" header is replaced by the filter strip */
+body.t2-2027 .sectionhead[data-t2-old-head]{display:none!important}
