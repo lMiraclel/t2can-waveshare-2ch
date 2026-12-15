@@ -1,0 +1,20 @@
+{
+  "name": "T2CAN Waveshare 2CH (中文)",
+  "version": "3.30.3-ws2ch.3",
+  "home_assistant_domain": "t2can",
+  "funding_url": "https://github.com/HalfBilt",
+  "new_install_prompt_erase": true,
+  "new_install_improv_wait_time": 0,
+  "builds": [
+    {
+      "chipFamily": "ESP32-S3",
+      "improv": false,
+      "parts": [
+        {
+          "path": "bin/factory-ch.bin",
+          "offset": 0
+        }
+      ]
+    }
+  ]
+}
