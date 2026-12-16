@@ -2015,7 +2015,7 @@ async function fetchServiceMode(){
 async function sendServiceMode(enabled){
   if(serviceModeBusy||!serviceModeState?.available)return;
   serviceModeBusy=true;renderServiceMode(serviceModeState);$('serviceModeStatus').textContent="正在发送…";
-  try{const s=await featurePostJson('/api/lab/service-mode/send?enabled='+(enabled?'1':'0'));$('serviceModeStatus').textContent=(enabled?'Enter':'Exit')+" 报文已发送 · "+s.bus+'. Vehicle state unconfirmed.';}
+  try{const s=await featurePostJson('/api/lab/service-mode/send?enabled='+(enabled?'1':'0'));$('serviceModeStatus').textContent=(enabled?'已发送进入请求':'已发送退出请求')+' · '+s.bus+'。车辆状态尚未确认。';}
   catch(e){$('serviceModeStatus').textContent="发送失败："+String(e.message||e);}
   finally{serviceModeBusy=false;$('serviceModeEnter').disabled=true;await fetchServiceMode();}
 }
@@ -2126,7 +2126,7 @@ function renderPreheat(s){
      same "Off" a manual toggle shows. That chip is the whole of the presentation:
      nothing is painted red and nothing counts the silence, so the reason for a
      stall is read from GET /api/preheat/stats. */
-  $('preheatStatus').textContent=supported?(reached?"已达到目标":warm?"电池已升温":active?(preheatServiceStalled(s)?"无 CAN 数据":(s.blocked===true?preheatStallText(s.blockedReason):(txOk===0&&txFail>0?"未发送":"加热中"))):(s.autoOffReason==='STATOR_STALL'?"因停滞自动关闭":(s.autoOffReason==='TARGET_REACHED'?"已达到目标":'Off'))):"不可用";
+  $('preheatStatus').textContent=supported?(reached?"已达到目标":warm?"电池已升温":active?(preheatServiceStalled(s)?"无 CAN 数据":(s.blocked===true?preheatStallText(s.blockedReason):(txOk===0&&txFail>0?"未发送":"加热中"))):(s.autoOffReason==='STATOR_STALL'?"因停滞自动关闭":(s.autoOffReason==='TARGET_REACHED'?"已达到目标":'已关闭'))):"不可用";
   renderPreheatBms(s);
   renderPreheatExtra(s);
   renderPreheatTelemetry(s);

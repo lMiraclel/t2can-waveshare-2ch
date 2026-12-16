@@ -49,7 +49,7 @@ See [docs/CHANGELOG.md](CHANGELOG.md) for details.
 
 The dashboard was rebuilt with an iOS-style grouped layout: white cards with tinted
 icon tiles, two-column feature cards on Home, a floating tab bar, and a
-`All / Assist / Lane & steering / R79 / Body & climate / Lab / System` filter strip on
+`All settings / Driving assist / Lane & steering / R79 / Lab / System` filter strip on
 Settings that only hides rows — it never changes a setting.
 
 The Pages site also hosts `demo/` (feature overview) and `demo/dashboard.html`

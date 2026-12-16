@@ -1,0 +1,32 @@
+<aside aria-label="预览控制" id="t2PreviewControls">
+  <div class="previewControlsEyebrow">预览控制</div>
+  <div class="previewControlsTitle">主页模拟器</div>
+  <div class="previewControlsLabel">驾驶辅助状态</div>
+  <div aria-label="驾驶辅助状态" class="previewApChoices" role="group">
+    <button data-preview-ap="OFF" type="button">关闭</button>
+    <button data-preview-ap="AUTOSTEER" type="button">自动转向</button>
+    <button data-preview-ap="NOA" type="button">NOA 导航辅助</button>
+  </div>
+  <div class="previewControlsLabel">车辆型号</div>
+  <div aria-label="车辆型号" class="previewModelChoices" role="group">
+    <button data-preview-model="1" type="button">Model Y L</button>
+    <button data-preview-model="2" type="button">Model Y 焕新版</button>
+    <button data-preview-model="3" type="button">Model Y 旧款</button>
+    <button data-preview-model="4" type="button">Model 3 焕新版</button>
+    <button data-preview-model="5" type="button">Model 3 旧款</button>
+  </div>
+  <div class="previewControlsLabel">CAN 拓扑</div>
+  <div aria-label="CAN 拓扑" class="previewTopologyChoices" role="group">
+    <button data-preview-topology="1" type="button">Party + VH</button>
+    <button data-preview-topology="2" type="button">车身 + 底盘</button>
+    <button data-preview-topology="3" type="button">Party + 底盘</button>
+  </div>
+  <div id="previewTurnWrap">
+    <div class="previewControlsLabel">转向灯控制</div>
+    <div aria-label="转向灯控制" class="previewTurnChoices" role="group">
+      <button data-preview-turn="1" type="button">拨杆</button>
+      <button data-preview-turn="2" type="button">无拨杆</button>
+    </div>
+  </div>
+  <p class="previewControlsNote">仅用于预览。更改选项不会修改固件设置，也不会发送 CAN 指令。</p>
+</aside>

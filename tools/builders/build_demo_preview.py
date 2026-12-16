@@ -35,7 +35,8 @@ def main() -> None:
     mock = (shim_path if shim_path.is_file()
             else ROOT / "assets" / "js" / "v38_preview_mock.js").read_text(encoding="utf-8")
     controls_css = (ROOT / "assets" / "css" / "v38_preview_controls.css").read_text(encoding="utf-8")
-    controls_html = (ROOT / "assets" / "html" / "v38_preview_controls.html").read_text(encoding="utf-8")
+    controls_filename = "v38_preview_controls_zh.html" if args.lang == "zh" else "v38_preview_controls.html"
+    controls_html = (ROOT / "assets" / "html" / controls_filename).read_text(encoding="utf-8")
     controls_js = (ROOT / "assets" / "js" / "v38_preview_controls.js").read_text(encoding="utf-8")
     html = html.replace(
         "</head>",
