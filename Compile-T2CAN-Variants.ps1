@@ -4,11 +4,15 @@ param(
     [string]$ArduinoCli = 'arduino-cli',
     [string]$Python = 'python',
     [string]$OutputRoot = '',
+    [int]$Jobs = 0,
     [switch]$DryRun,
     [switch]$PrepareOnly
 )
 
 $ErrorActionPreference = 'Stop'
+# Arduino CLI uses all detected CPU cores when --jobs is 0. Pass -Jobs 4 to
+# cap memory use if a full ESP32 build makes the machine sluggish.
+if ($Jobs -lt 0) { throw '-Jobs must be 0 (automatic) or a positive integer.' }
 # Keep Python's UTF-8 build messages (including Chinese dashboard diagnostics)
 # readable in Windows PowerShell, whose default console encoding may be GBK.
 [Console]::OutputEncoding = New-Object System.Text.UTF8Encoding($false)
@@ -83,7 +87,9 @@ sketches = list(project.glob('*.ino'))
 if len(sketches) != 1:
     raise SystemExit('Expected exactly one root .ino file')
 excluded = {output, (project / 'Final-Build').resolve()}
-skip = {'.git', 'build', 'build_variants', 'Final-Build', '__pycache__', '.pio'}
+skip = {'.git', 'build', 'build_variants', 'Final-Build', '__pycache__', '.pio',
+        '.venv', 'venv', '.idea', '.vscode', 'docs', 'tests', 'assets', 'dist',
+        'node_modules', '.pytest_cache', '.mypy_cache', '.ruff_cache'}
 def ignore(directory, names):
     return [n for n in names if n in skip or (Path(directory) / n).is_symlink()
             or (Path(directory) / n).resolve() in excluded]
@@ -109,7 +115,7 @@ foreach ($language in @('en', 'zh-CN')) {
     $compileSketch = Join-Path (Join-Path $destination 'work') $firmwareName
     $suffix = if ($language -eq 'zh-CN') { '.zh-CN' } else { '' }
     $releaseName = "$firmwareName$boardSuffix$suffix"
-    $cliArgs = @('compile', '--fqbn', $fqbn, '--build-path', $buildPath, '--output-dir', $artifacts)
+    $cliArgs = @('compile', '--fqbn', $fqbn, '--jobs', [string]$Jobs, '--build-path', $buildPath, '--output-dir', $artifacts)
     if ($extraFlags) {
         $cliArgs += @('--build-property', "compiler.cpp.extra_flags=$extraFlags")
     }

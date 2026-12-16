@@ -20,6 +20,7 @@ python tools/release.py `
   --arduino-cli <arduino-cli.exe> `
   --esptool <esptool.exe> `
   --boot-app0 <esp32核心目录>/tools/partitions/boot_app0.bin `
+  --jobs 0 `
   --out dist
 ```
 
@@ -44,6 +45,8 @@ python tools/release.py `
 ```powershell
 powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Python <python.exe>
 ```
+
+默认 `--jobs 0` / `-Jobs 0` 会让 Arduino CLI 自动使用检测到的 CPU 核心数；可传入 `4` 等正整数限制并行编译任务数。
 
 产物在 `Final-Build/`，命名 `*.ws2ch.OTA.bin` / `*.ws2ch.FULLFLASH.merged.bin`。
 

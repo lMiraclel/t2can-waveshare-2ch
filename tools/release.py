@@ -54,7 +54,7 @@ def dashboard_variants() -> dict[str, Path]:
     return {"en": out / "index_html_en.h", "zh-CN": out / "index_html_zh-CN.h"}
 
 
-def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path) -> Path:
+def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path, jobs: int = 0) -> Path:
     """Compile one language variant into its own sketch copy (index_html.h swapped)."""
     # Arduino CLI requires the sketch directory to be named after the .ino file.
     ino = next(ROOT.glob("*.ino"))
@@ -65,13 +65,15 @@ def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path) -> Path:
         ROOT, stage,
         ignore=shutil.ignore_patterns(
             ".git", "build*", "Final-Build", "__pycache__", "dist",
-            "node_modules", "*.pyc",
+            "node_modules", "*.pyc", ".venv", "venv", ".idea", ".vscode",
+            "docs", "tests", "assets", ".pytest_cache", ".mypy_cache", ".ruff_cache",
         ),
     )
     shutil.copyfile(header, stage / "index_html.h")
     build = out_dir / f"build-{lang}"
     run([
         cli, "compile",
+        "--jobs", str(jobs),
         "--fqbn", FQBN,
         "--build-property", f"compiler.cpp.extra_flags={EXTRA_FLAGS}",
         "--output-dir", build,
@@ -158,8 +160,14 @@ def main() -> int:
     ap.add_argument("--arduino-cli", required=True)
     ap.add_argument("--esptool", required=True)
     ap.add_argument("--boot-app0", required=True)
+    ap.add_argument(
+        "--jobs", type=int, default=0,
+        help="parallel compiler jobs; 0 uses all detected CPU cores (default: 0)",
+    )
     ap.add_argument("--out", default=str(ROOT / "dist"))
     args = ap.parse_args()
+    if args.jobs < 0:
+        ap.error("--jobs must be 0 (automatic) or a positive integer")
 
     cli = Path(args.arduino_cli).resolve()
     esptool = Path(args.esptool).resolve()
@@ -182,7 +190,7 @@ def main() -> int:
     }
 
     for lang in ("en", "zh-CN"):
-        app = compile_variant(lang, headers[lang], cli, work)
+        app = compile_variant(lang, headers[lang], cli, work, args.jobs)
         verify_image(app.parent, app)
         suffix = "zh" if lang == "zh-CN" else "en"
         app_dest = out / f"T2CAN-ws2ch-v{VERSION}-{suffix}.app.bin"
