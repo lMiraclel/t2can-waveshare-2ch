@@ -45,8 +45,10 @@ def read_fw_version() -> str:
 
 VERSION = read_fw_version()
 RELEASE_TAG = f"v{VERSION}"
-FQBN = ("esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,"
-        "USBMode=hwcdc,CDCOnBoot=cdc,PSRAM=opi,LoopCore=1,EventsCore=1")
+FQBN = ("esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,"
+        "CDCOnBoot=cdc,DFUOnBoot=default,MSCOnBoot=default,DebugLevel=none,EraseFlash=none,"
+        "EventsCore=1,LoopCore=1,JTAGAdapter=default,UploadMode=default")
+
 EXTRA_FLAGS = "-DBOARD_WAVESHARE_S3_CAN_2CH"
 APP_OFFSET = "0x10000"
 

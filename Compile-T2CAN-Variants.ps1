@@ -107,13 +107,13 @@ print(staged)
 Write-Host "Project: $sketch"
 Write-Host "Board:  Waveshare ESP32-S3-CAN-2CH (Waveshare-2CH target only)"
 Write-Host "FQBN:   $fqbn"
-foreach ($language in @('en', 'zh-CN')) {
+foreach ($language in @('en', 'zh')) {
     $destination = Join-Path $runRoot $language
     $buildPath = Join-Path $destination 'build'
     $artifacts = Join-Path $destination 'firmware'
     $log = Join-Path $destination 'compile.log'
     $compileSketch = Join-Path (Join-Path $destination 'work') $firmwareName
-    $suffix = if ($language -eq 'zh-CN') { '.zh-CN' } else { '' }
+    $suffix = if ($language -eq 'en') { '.en' } else { '.zh' }
     $releaseName = "$firmwareName$boardSuffix$suffix"
     $cliArgs = @('compile', '--fqbn', $fqbn, '--jobs', [string]$Jobs, '--build-path', $buildPath, '--output-dir', $artifacts)
     if ($extraFlags) {
