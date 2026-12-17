@@ -1,4 +1,7 @@
 (()=>{
+  // Filled in by tools/_internal/build_demo_preview.py from the sketch's FW_VERSION,
+  // so the demo never advertises a version the firmware no longer has.
+  const demoFw='__FW_VERSION__';
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
   const model=[1,2,3,4,5,6].includes(requestedModel)?requestedModel:6;
@@ -98,7 +101,7 @@
     if(path.startsWith('/api/lab/driver-window/'))return send({ok:true,supported:model!==6&&topology===2,available:topology===2,pending:false,framesSent:0,requests:0,completed:0,txOk:0,txFail:0,blocked:0,availability:'READY',lastResult:'DEMO'});
     if(path==='/api/nag/h-profile/stats')return send({ok:true,config:{},presets:[],editable:true});
     if(path==='/api/ota/status')return send({ok:true,busy:false,state:'IDLE'});
-    if(path==='/api/sys'||path==='/api/system/stats')return send({fwVersion:'3.30.0 DEMO',uptime:125000,freeHeap:180000});
+    if(path==='/api/sys'||path==='/api/system/stats')return send({fwVersion:demoFw+' DEMO',uptime:125000,freeHeap:180000});
     if(/\.(csv|txt|bin)$/.test(path))return new Response(path.endsWith('.csv')?'timestamp,bus,id,data\n0,DEMO,0x339,0000000000000000\n':'Offline demo — no vehicle data',{status:200});
 
     if(routePath==='/api/profile/status')return send(profile);
@@ -149,8 +152,8 @@
       if(groups==='home-fast')return send({fast:homeFast,...(u.searchParams.has('slow')?{slow:homeSlow}:{})});
       if(groups==='home-slow')return send(homeSlow);
       if(groups==='lab-lite')return send({r79,alc:{alcValid:true,alcRaw:apActive?8:0,alcAgeMs:10,lane239Valid:true,lane239AgeMs:14,leftLaneExists:1,leftLineUsageRaw:2,leftForkRaw:0,rightLaneExists:1,rightLineUsageRaw:2,rightForkRaw:0},dmsNag:driverMonitoring});
-      if(groups==='settings-lite')return send({system:{fwVersion:'3.30.0 DEMO'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
-      if(groups==='system')return send({system:{fwVersion:'3.30.0 DEMO'}});
+      if(groups==='settings-lite')return send({system:{fwVersion:demoFw+' DEMO'},blink:{delayMs:300},summon:{sessionActive:false},s3xy,lab3f8:{alcMode:0},r79});
+      if(groups==='system')return send({system:{fwVersion:demoFw+' DEMO'}});
       return send({});
     }
     return send({ok:true});
