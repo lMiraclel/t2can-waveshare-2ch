@@ -42,7 +42,7 @@
 <main>
   <h1>Waveshare ESP32-S3-CAN-2CH 网页刷写</h1>
   <p class="sub">适用于 Waveshare ESP32-S3-CAN-2CH 与 -2CH-U（同一块板，后者带外置天线）。
-     固件版本 <code>3.30.3-ws2ch.3</code><span class="tag">16 MB</span></p>
+     固件版本 <code id="fw-version">—</code><span class="tag">16 MB</span></p>
 
   <div class="card">
     <h2>刷机前可预览界面和功能</h2>
@@ -123,5 +123,14 @@
   <p class="note">上游：<a href="https://github.com/06066060606060/t2can-universal-unlock">06066060606060/t2can-universal-unlock</a> ·
      免重启：<a href="https://github.com/baicyber/t2can-no-reboot">baicyber/t2can-no-reboot</a></p>
 </main>
+<script>
+  // 版本号以 manifest 为准：页面手写版本迟早会和实际镜像对不上。
+  fetch("manifest-zh.json", {cache: "no-store"})
+    .then(function (r) { return r.ok ? r.json() : null; })
+    .then(function (m) {
+      if (m && m.version) document.getElementById("fw-version").textContent = m.version;
+    })
+    .catch(function () {});
+</script>
 </body>
 </html>

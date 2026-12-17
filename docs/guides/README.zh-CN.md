@@ -65,7 +65,7 @@ Party CAN（2/3）不接。
 ### 方式 B：整片镜像线刷
 
 ```
-esptool.py --chip esp32s3 -p <COM口> write_flash 0x0 T2CAN-ws2ch-v3.30.3-ws2ch.3-zh.factory.bin
+esptool.py --chip esp32s3 -p <COM口> write_flash 0x0 T2CAN-ws2ch-v3.30.3-ws2can.0-zh.factory.bin
 ```
 
 ### 方式 C：已能上网时 OTA

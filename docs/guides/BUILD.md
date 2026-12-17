@@ -50,9 +50,31 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 
 产物在 `Final-Build/`，命名 `*.ws2ch.OTA.bin` / `*.ws2ch.FULLFLASH.merged.bin`。
 
+## 版本号只有一个真相源
+
+```c
+// T2CAN-Universal-v3.30.3-LP_YL.ino
+#define FW_VERSION "v3.30.3-ws2can.0"
+```
+
+改版本只改这一行，**必须带前导 `v`**（同步脚本用 `"v…"` 取版本）。下游全部自动跟：
+
+| 读取方 | 自动得到 |
+|---|---|
+| `tools/release.py` | `VERSION`、tag、产物名 `T2CAN-ws2ch-v<版本>-{zh,en}.{app,factory}.bin`、链接后镜像的版本串校验 |
+| `tools/sync_installer.py` | `docs/manifest-zh.json` / `manifest-en.json` 的 `version` |
+| `docs/firmware-flashing.html` | 页面加载时读 `manifest-zh.json`，不再手写 |
+
+发新版本：
+
+1. 改 `#define FW_VERSION`；
+2. `docs/guides/CHANGELOG.md` 顶部加一节 `## v<新版本>`；
+3. 跑 `tools/release.py`（自动同步 `docs/bin` 与 manifest）；
+4. Release tag 与标题用同一条版本串。
+
 ## 发布清单
 
-1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.3`）；`dist/` 本身不入库；
+1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2can.0`）；`dist/` 本身不入库；
 2. `gh-pages` 分支放 `docs/` 的内容（`docs/` 作为 Pages 发布目录；刷写器在站点根路径 `/`，manifest 中固件路径相对 `bin/`）；
 3. GitHub Pages 指向 `gh-pages` 根；
 4. 刷机镜像由脚本同步，不要手工拷贝（见下节）。

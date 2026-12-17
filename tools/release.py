@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -24,7 +25,23 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD = ROOT / "tools" / "build_dashboard.py"
-VERSION = "3.30.3-ws2ch.3"
+def read_fw_version() -> str:
+    """Return the sketch's FW_VERSION without the leading "v".
+
+    The sketch is the single source of truth: artifact names, the release tag,
+    dist/manifest.json and the linked-image string proof all derive from here.
+    """
+    sketch = list(ROOT.glob("*.ino"))
+    if len(sketch) != 1:
+        raise SystemExit(f"expected exactly one .ino in {ROOT}, found {len(sketch)}")
+    match = re.search(r'^#define FW_VERSION "v([^"\n]+)"$',
+                      sketch[0].read_text(encoding="utf-8"), re.M)
+    if not match:
+        raise SystemExit(f'no #define FW_VERSION "v..." in {sketch[0].name}')
+    return match.group(1)
+
+
+VERSION = read_fw_version()
 RELEASE_TAG = f"v{VERSION}"
 FQBN = (
     "esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,"
@@ -124,7 +141,7 @@ REQUIRED_STRINGS = (
     b"/api/tlssc-replay/status", # replay diagnostics route
     b"pending-verify",           # OTA rollback state machine
     b"webLoopMaxGapMs",          # web task loop-health diagnostics
-    b"v3.30.3-ws2ch.3",          # this release's version string
+    f"v{VERSION}".encode(),      # this release's version string
 )
 
 

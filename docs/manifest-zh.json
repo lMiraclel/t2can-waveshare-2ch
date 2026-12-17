@@ -1,6 +1,6 @@
 {
   "name": "T2CAN Waveshare 2CH (中文)",
-  "version": "3.30.3-ws2ch.3",
+  "version": "3.30.3-ws2can.0",
   "home_assistant_domain": "t2can",
   "new_install_prompt_erase": true,
   "new_install_improv_wait_time": 0,

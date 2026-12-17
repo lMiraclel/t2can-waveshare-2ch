@@ -1,5 +1,29 @@
 # 变更记录
 
+## v3.30.3-ws2can.0
+
+固件行为与 `v3.30.3-ws2ch.3` 完全一致，**只改版本号的来源与命名**。
+
+### 版本号收敛到一处
+
+- 版本号现在只有 sketch 里的 `#define FW_VERSION "v3.30.3-ws2can.0"` 一个真相源。
+- `tools/release.py` 不再硬编码 `VERSION`，改为从 sketch 解析 `FW_VERSION`；
+  `dist/` 产物名、`manifest.json` 的 `tag` / `version`、链接后镜像的版本串校验都跟着它走。
+- `docs/manifest-zh.json` / `docs/manifest-en.json` 的 `version` 仍由 `tools/sync_installer.py` 写入。
+- `docs/firmware-flashing.html` 不再手写版本，页面加载时从 `manifest-zh.json` 读取，
+  读不到（比如本地 `file://` 打开）就显示 `—`。
+
+### 版本后缀改名
+
+- `ws2ch` → `ws2can`，避免和产物名前缀 `T2CAN-ws2ch-` 叠在一起看不出哪个是版本。
+- 本地构建后跑 `python3 tools/sync_installer.py` 刷新 `docs/`；走 `release.py` 时会自动同步。
+- 浏览器有缓存，改完版本记得硬刷新刷机页。
+
+### 刻意没做
+
+- 没有改任何 C/C++ 行为、CAN 参数或注入策略。`FW_VERSION` 只用于显示和产物命名，
+  固件里没有任何版本比较逻辑。
+
 ## v3.30.3-ws2ch.3
 
 只改网页控制台的呈现，**没有动 CAN 时序、任务优先级、TWAI/XL2515 参数、任何注入策略**。
