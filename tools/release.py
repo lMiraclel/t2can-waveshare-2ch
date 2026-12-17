@@ -208,6 +208,13 @@ def main() -> int:
 
     manifest_path = out / "manifest.json"
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+
+    # Publish the same images under docs/, which is what GitHub Pages serves and
+    # therefore what the browser installer can reach. Skipping this used to leave
+    # docs/bin/ pointing at whatever image had been copied there by hand.
+    run([sys.executable, ROOT / "tools" / "sync_installer.py",
+         "--dist", str(out), "--version", VERSION])
+
     print(json.dumps(manifest, indent=2))
     return 0
 

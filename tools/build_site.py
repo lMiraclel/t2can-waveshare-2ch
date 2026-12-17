@@ -23,7 +23,30 @@ def run(script: str, *args: str) -> None:
                    check=True, cwd=ROOT)
 
 
+def verify_installer() -> None:
+    """Fail the site build when docs/bin drifted from the image it should ship.
+
+    The browser installer flashes docs/bin/factory-*.bin, so a stale copy ships
+    the wrong image while every version string still matches. The check itself
+    lives in tools/sync_installer.py so there is only one implementation.
+    """
+    proc = subprocess.run(
+        [sys.executable, str(ROOT / "tools" / "sync_installer.py"), "--check"],
+        cwd=ROOT, text=True, capture_output=True,
+    )
+    if proc.stdout.strip():
+        print(proc.stdout.strip())
+    if proc.returncode != 0:
+        if proc.stderr.strip():
+            print(proc.stderr.strip())
+        raise SystemExit(
+            "installer images are stale: run `python3 tools/sync_installer.py`, "
+            "then build the site again"
+        )
+
+
 def main() -> None:
+    verify_installer()
     run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-zh.html"), "--lang", "zh")
     run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
     for name in ("dashboard-demo-zh.html", "dashboard-demo-en.html"):

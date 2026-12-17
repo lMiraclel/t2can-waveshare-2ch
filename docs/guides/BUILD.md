@@ -52,14 +52,41 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 
 ## 发布清单
 
-1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.3`）；
+1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2ch.3`）；`dist/` 本身不入库；
 2. `gh-pages` 分支放 `docs/` 的内容（`docs/` 作为 Pages 发布目录；刷写器在站点根路径 `/`，manifest 中固件路径相对 `bin/`）；
-3. GitHub Pages 指向 `gh-pages` 根。
+3. GitHub Pages 指向 `gh-pages` 根；
+4. 刷机镜像由脚本同步，不要手工拷贝（见下节）。
+
+## 刷机镜像：docs/bin 是怎么来的
+
+`docs/firmware-flashing.html` 里的 `<esp-web-install-button manifest="manifest-zh.json">`
+让浏览器去读 `docs/manifest-zh.json`，其中 `parts[].path = "bin/factory-zh.bin"`、
+`offset = 0`。浏览器以 manifest 的 URL 为基准解析相对路径，所以网页刷写用的是
+`docs/bin/factory-zh.bin`，**不是** `dist/` 下的文件——Pages 只发布 `docs/`，页面拿不到 `../dist`。
+
+这条链路由脚本维护：
+
+```bash
+python3 tools/sync_installer.py --check                        # 只校验，不一致时退出码 1
+python3 tools/sync_installer.py                                # dist/ -> docs/
+python3 tools/sync_installer.py --source <整片镜像> --lang zh    # 发布任意本地构建
+```
+
+- `tools/release.py` 写完 `dist/` 后会自动调用它；
+- `dist/` 不进版本库（见 `.gitignore`），只作本地构建目录和 Release 附件来源；网页刷机用的
+  镜像始终是 `docs/bin/`，仓库里只保留这一份；
+- 自己编完就想刷，用 `--source` 直接把 `Final-Build/*.FULLFLASH.merged.bin` 发到 `docs/bin`，
+  不需要 `dist/` 存在；
+- 脚本会拒绝 OTA/app 镜像（`0x8000` 处没有分区表魔数），避免 `offset 0` 写坏 bootloader；
+- `tools/build_site.py` 开头会跑 `--check`，打包前兜底。
+
+版本号字符串相同不等于文件相同：`docs/bin` 里留着上一次的拷贝时，页面仍显示同一个版本，
+刷进去的却是旧构建。`--check` 比的是 SHA-256，不是页面上的版本号。
 
 ## 发布前的硬性检查
 
 - [ ] 两个变体都过了 `release.py` 的全部校验；
-- [ ] `docs/bin/factory-*.bin` 与 `dist/*.factory.bin` 的 SHA-256 一致；
+- [ ] `python3 tools/sync_installer.py --check` 通过（即 `docs/bin/factory-*.bin` 与 `dist/*.factory.bin` 的 SHA-256 一致）；
 - [ ] `docs/manifest-*.json` 里的 `offset` 是 `0`（整片镜像）；
 - [ ] `docs/guides/README.zh-CN.md` 里的接线表与 `WIRING_X179.md` 一致；
 - [ ] 明确写出“未在真车验证”。

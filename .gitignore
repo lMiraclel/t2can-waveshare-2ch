@@ -3,5 +3,5 @@ build_variants/
 Final-Build/
 __pycache__/
 *.pyc
-.idea.idea/
+.idea/
 dist/

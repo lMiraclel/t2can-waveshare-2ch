@@ -62,7 +62,7 @@ The Pages site also hosts `demo/` (feature overview) and `demo/dashboard.html`
 - Full image: `esptool.py --chip esp32s3 -p <COM> write_flash 0x0 ...-en.factory.bin`
 - OTA from the dashboard: upload `...-en.app.bin`
 
-SHA-256 for every artifact is in `dist/manifest.json`.
+SHA-256 for every artifact is attached to the GitHub release (`manifest.json`).
 
 ## Build
 
