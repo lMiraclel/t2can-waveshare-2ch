@@ -166,8 +166,8 @@ ESP32-P4 那套（`VictorHall6055/P4can-universal-noreboot-plus` 的 `p4_uplink.
 `全部 / 驾驶辅助 / 变道与转向 / R79 解锁 / 车身与舒适 / 实验室 / 系统` 筛选条，
 只是隐藏行，不改任何设置值。
 
-不想先刷机也可以看界面：GitHub Pages 上有 **`demo/` 功能总览**与
-**`demo/dashboard.html` 离线控制台**。两个都是纯前端 mock，不连接任何设备。
+不想先刷机也可以看界面：GitHub Pages 上有 **`dashboard-demo.html` 离线控制台**
+（中文版 / 英文版各一份）。纯前端 mock，不连接任何设备。
 
 > 主题只是一个追加的 `<style>` 块，删除即回到原版外观；元素 id、路由与事件处理器一个没动。
 

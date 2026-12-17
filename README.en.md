@@ -7,7 +7,7 @@ T2CAN firmware for the **Waveshare ESP32-S3-CAN-2CH / -2CH-U**. Features include
 ## Quick links
 
 - [Firmware flashing](docs/firmware-flashing.html) · [Release manifest and checksums](dist/manifest.json)
-- [Offline dashboard demo](docs/dashboard-demo-en.html) · [Feature overview](docs/features-en.html)
+- [Offline dashboard demo](docs/dashboard-demo-en.html)
 - [Full English guide](docs/guides/README.en.md) · [中文完整教程](docs/guides/README.zh-CN.md)
 - [X179 wiring](docs/guides/WIRING_X179.md) · [0x331 no-reboot](docs/guides/NO_REBOOT.md)
 - [Changelog](docs/guides/CHANGELOG.md) · [Build guide](docs/guides/BUILD.md)
