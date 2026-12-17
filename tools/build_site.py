@@ -47,8 +47,8 @@ def verify_installer() -> None:
 
 def main() -> None:
     verify_installer()
-    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-zh.html"), "--lang", "zh")
-    run("builders/build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
+    run("_internal/build_demo_preview.py", str(DEMO / "dashboard-demo-zh.html"), "--lang", "zh")
+    run("_internal/build_demo_preview.py", str(DEMO / "dashboard-demo-en.html"), "--lang", "en")
     for name in ("dashboard-demo-zh.html", "dashboard-demo-en.html"):
         path = DEMO / name
         print(f"{path.relative_to(ROOT)}: {path.stat().st_size} bytes")

@@ -644,7 +644,7 @@
 
 ## Embedded dashboard build budget — 2026-10-01
 - The new boundary regression first failed on the former **71,350-byte** constant, then failed again because the exact **100,000-byte** boundary was still accepted. The build now accepts **99,999 bytes** and rejects **100,000 bytes**.
-- Both binary-size contracts read `MAX_EMBEDDED_GZIP_BYTES` from `tools/build_dashboard.py`; the previous independent 71,350-byte and 84,000-byte literals are removed from active tests.
+- Both binary-size contracts read `MAX_EMBEDDED_GZIP_BYTES` from `tools/_internal/build_dashboard.py`; the previous independent 71,350-byte and 84,000-byte literals are removed from active tests.
 - Fresh host verification passes all **84/84 Python/static files** with **30 unittest cases**, **44/44 C++ pure binaries**, source and embedded Chromium dashboard behavior, the generated mobile NAG preview, **8/8** Home Blinker countdown cases, and generated-header host compilation.
 - Two deterministic Zopfli rebuilds produce **330,164 bytes source / 321,542 bytes embedded HTML / 71,347 bytes gzip** and the same generated-header SHA-256 `21f4dc40fc3df8dad10c05d2447c21b6cc5e98a09cf8f2c64d2691b9f21981a6`. The generated header is byte-identical to the previously validated R79 bugfix input.
 - Firmware inputs are unchanged; only the host build tool, its size contracts, and release documentation changed. The existing R79 bugfix OTA image remains `2ae28ee625abc6a484acff679648db37d6f7a326afbe0fd619ed366c103116a7` SHA-256. No additional controller build, flash, or live-vehicle test was required for this host-side ceiling change.

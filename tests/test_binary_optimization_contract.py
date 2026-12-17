@@ -12,7 +12,7 @@ from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 BUILD_DASHBOARD_SPEC = importlib.util.spec_from_file_location(
-    "build_dashboard", ROOT / "tools" / "build_dashboard.py"
+    "build_dashboard", ROOT / "tools" / "_internal" / "build_dashboard.py"
 )
 BUILD_DASHBOARD = importlib.util.module_from_spec(BUILD_DASHBOARD_SPEC)
 BUILD_DASHBOARD_SPEC.loader.exec_module(BUILD_DASHBOARD)

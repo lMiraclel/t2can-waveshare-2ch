@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 import subprocess
@@ -24,7 +25,7 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "tools" / "build_dashboard.py"
+BUILD = ROOT / "tools" / "_internal" / "build_dashboard.py"
 def read_fw_version() -> str:
     """Return the sketch's FW_VERSION without the leading "v".
 
@@ -54,6 +55,83 @@ APP_OFFSET = "0x10000"
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     print("+", " ".join(str(c) for c in cmd))
     return subprocess.run([str(c) for c in cmd], check=True, text=True, **kw)
+
+
+def _arduino_data_dirs() -> list[Path]:
+    """Arduino data directories that may hold installed cores."""
+    dirs = []
+    for env in ("ARDUINO_DIRECTORIES_DATA", "ARDUINO15_HOME"):
+        value = os.environ.get(env)
+        if value:
+            dirs.append(Path(value))
+    home = Path.home()
+    dirs += [
+        home / "Library" / "Arduino15",
+        home / ".arduino15",
+        home / "AppData" / "Local" / "Arduino15",
+    ]
+    return [d for d in dirs if d.is_dir()]
+
+
+def _version_key(name: str) -> tuple[int, ...]:
+    return tuple(int(p) if p.isdigit() else 0 for p in re.split(r"[.\-]", name))
+
+
+def esp32_core_dir() -> Path:
+    """Newest installed esp32 core, searched in every Arduino data directory."""
+    cores = [
+        core
+        for data in _arduino_data_dirs()
+        for core in (data / "packages" / "esp32" / "hardware" / "esp32").glob("*")
+        if core.is_dir()
+    ]
+    if not cores:
+        raise SystemExit(
+            "no esp32 core found: run `arduino-cli core install esp32:esp32` "
+            "or pass --arduino-cli/--esptool/--boot-app0 explicitly"
+        )
+    return max(cores, key=lambda c: _version_key(c.name))
+
+
+def find_arduino_cli(explicit: str | None) -> Path:
+    if explicit:
+        return Path(explicit).resolve()
+    candidates = [Path(p) for p in (shutil.which("arduino-cli"),) if p]
+    candidates += [
+        Path.home() / "bin" / "arduino-cli",
+        Path("/opt/homebrew/bin/arduino-cli"),
+        Path("/usr/local/bin/arduino-cli"),
+        Path.home() / "AppData" / "Local" / "Programs" / "arduino-cli" / "arduino-cli.exe",
+    ]
+    for path in candidates:
+        if path.is_file():
+            return path.resolve()
+    raise SystemExit("arduino-cli not found: add it to PATH or pass --arduino-cli <path>")
+
+
+def find_esptool(explicit: str | None) -> list[str]:
+    """Return the command prefix, e.g. ["esptool"] or [python, ".../esptool.py"]."""
+    if explicit:
+        return [str(Path(explicit).resolve())]
+    found = shutil.which("esptool") or shutil.which("esptool.py")
+    if found:
+        return [found]
+    try:
+        bundled = esp32_core_dir() / "tools" / "esptool" / "esptool.py"
+    except SystemExit:
+        bundled = None
+    if bundled is not None and bundled.is_file():
+        return [sys.executable, str(bundled)]
+    raise SystemExit("esptool not found: `pip install esptool` or pass --esptool <path>")
+
+
+def find_boot_app0(explicit: str | None) -> Path:
+    if explicit:
+        return Path(explicit).resolve()
+    candidate = esp32_core_dir() / "tools" / "partitions" / "boot_app0.bin"
+    if candidate.is_file():
+        return candidate
+    raise SystemExit("boot_app0.bin not found: pass --boot-app0 <path to boot_app0.bin>")
 
 
 def dashboard_variants() -> dict[str, Path]:
@@ -102,7 +180,7 @@ def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path, jobs: int
     return apps[0]
 
 
-def merge_factory(lang: str, app: Path, esptool: Path, partitions_dir: Path,
+def merge_factory(lang: str, app: Path, esptool: list[str], partitions_dir: Path,
                   boot_app0: Path, dest: Path) -> None:
     boot = app.parent / app.name.replace(".ino.bin", ".ino.bootloader.bin")
     parts = app.parent / app.name.replace(".ino.bin", ".ino.partitions.bin")
@@ -110,7 +188,7 @@ def merge_factory(lang: str, app: Path, esptool: Path, partitions_dir: Path,
         if not required.is_file():
             raise SystemExit(f"missing {required}")
     run([
-        esptool, "--chip", "esp32s3", "merge-bin",
+        *esptool, "--chip", "esp32s3", "merge-bin",
         "-o", dest,
         "--flash-mode", "dio", "--flash-freq", "80m", "--flash-size", "16MB",
         "0x0", boot,
@@ -118,7 +196,7 @@ def merge_factory(lang: str, app: Path, esptool: Path, partitions_dir: Path,
         "0xe000", boot_app0,
         APP_OFFSET, app,
     ])
-    run([esptool, "--chip", "esp32s3", "image-info", dest], stdout=subprocess.DEVNULL)
+    run([*esptool, "--chip", "esp32s3", "image-info", dest], stdout=subprocess.DEVNULL)
 
 
 # Functions that are called from more than one place must exist as real bodies.
@@ -174,22 +252,38 @@ def sha256(path: Path) -> str:
 
 def main() -> int:
     ap = argparse.ArgumentParser()
-    ap.add_argument("--arduino-cli", required=True)
-    ap.add_argument("--esptool", required=True)
-    ap.add_argument("--boot-app0", required=True)
+    ap.add_argument("--arduino-cli", default=None,
+                    help="defaults to arduino-cli found on PATH")
+    ap.add_argument("--esptool", default=None,
+                    help="defaults to esptool, else the esp32 core's bundled esptool.py")
+    ap.add_argument("--boot-app0", default=None,
+                    help="defaults to <esp32 core>/tools/partitions/boot_app0.bin")
     ap.add_argument(
         "--jobs", type=int, default=0,
         help="parallel compiler jobs; 0 uses all detected CPU cores (default: 0)",
     )
     ap.add_argument("--out", default=str(ROOT / "dist"))
+    ap.add_argument("--check", action="store_true",
+                    help="validate the version plumbing and print the artifact plan, compile nothing")
     args = ap.parse_args()
     if args.jobs < 0:
         ap.error("--jobs must be 0 (automatic) or a positive integer")
 
-    cli = Path(args.arduino_cli).resolve()
-    esptool = Path(args.esptool).resolve()
-    boot_app0 = Path(args.boot_app0).resolve()
     out = Path(args.out).resolve()
+    if args.check:
+        print(f"sketch       {next(ROOT.glob('*.ino')).name}")
+        print(f"version      {VERSION}")
+        print(f"release tag  {RELEASE_TAG}")
+        for suffix in ("en", "zh"):
+            print(f"artifact     T2CAN-ws2ch-v{VERSION}-{suffix}.app.bin")
+            print(f"artifact     T2CAN-ws2ch-v{VERSION}-{suffix}.factory.bin")
+        print(f"image proof  {REQUIRED_STRINGS[-1].decode()}")
+        print(f"output dir   {out}")
+        return 0
+
+    cli = find_arduino_cli(args.arduino_cli)
+    esptool = find_esptool(args.esptool)
+    boot_app0 = find_boot_app0(args.boot_app0)
     out.mkdir(parents=True, exist_ok=True)
 
     work = Path(tempfile.mkdtemp(prefix="t2can-build-"))

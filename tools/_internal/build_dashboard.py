@@ -118,7 +118,7 @@ def render_header(payload: bytes, raw_len: int, minified_len: int) -> str:
 def main() -> None:
     parser = argparse.ArgumentParser()
     # --source overrides the English default, for example:
-    #   python tools/build_dashboard.py --source web/dashboard_source_zh.html --output index_html_zh.h
+    #   python tools/_internal/build_dashboard.py --source web/dashboard_source_zh.html --output index_html_zh.h
     parser.add_argument("--source", type=Path, default=SOURCE)
     parser.add_argument("--output", type=Path, default=HEADER)
     args = parser.parse_args()

@@ -1,5 +1,8 @@
 # T2CAN · Waveshare ESP32-S3-CAN-2CH 构建与发布说明
 
+> 不知道该跑哪个脚本时看 [`tools/README.md`](../../tools/README.md)：日常只有
+> `build_site.py`（发布 demo 页面）和 `release.py`（编译固件）两个命令。
+
 ## 固定依赖
 
 | 项目 | 值 |
@@ -15,13 +18,24 @@
 
 ## 一次生成全部产物
 
-```powershell
-python tools/release.py `
-  --arduino-cli <arduino-cli.exe> `
-  --esptool <esptool.exe> `
-  --boot-app0 <esp32核心目录>/tools/partitions/boot_app0.bin `
-  --jobs 0 `
-  --out dist
+```bash
+python tools/release.py --out dist
+```
+
+三个工具参数都可以省略，脚本按标准布局自动找：
+
+| 参数 | 不传时的查找顺序 |
+|---|---|
+| `--arduino-cli` | `PATH` → `~/bin` → `/opt/homebrew/bin` → `/usr/local/bin` → `%LOCALAPPDATA%\Programs\arduino-cli` |
+| `--esptool` | `PATH` 里的 `esptool` / `esptool.py` → 已装 esp32 核心自带的 `tools/esptool/esptool.py` |
+| `--boot-app0` | 最新已装 esp32 核心的 `tools/partitions/boot_app0.bin` |
+
+“已装 esp32 核心”读 `ARDUINO_DIRECTORIES_DATA` / `ARDUINO15_HOME`，没设就依次看
+`~/Library/Arduino15`（macOS）、`~/.arduino15`（Linux）、`%LOCALAPPDATA%\Arduino15`（Windows）。
+想指定别的版本，显式传参覆盖即可。只验证版本链、不编译：
+
+```bash
+python tools/release.py --check
 ```
 
 脚本做的事：
@@ -71,6 +85,19 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 2. `docs/guides/CHANGELOG.md` 顶部加一节 `## v<新版本>`；
 3. 跑 `tools/release.py`（自动同步 `docs/bin` 与 manifest）；
 4. Release tag 与标题用同一条版本串。
+
+## 一条命令体检
+
+```bash
+python tools/check.py
+```
+
+依次检查三件事：版本一致性（`FW_VERSION` ↔ `docs/manifest-*.json` ↔ 刷机页仍从 manifest 读）、
+`docs/bin` 镜像合法性、两个控制台 header 是否仍在 100 KB gzip 预算内。全过才返回 0，
+`build_site.py` 和 CI 都可以直接调。
+
+没装 `zopfli` 时体积检查会降级为 `skip` 并说明原因（zlib 压得更大，不能怪页面），
+按提示 `pip install -r tools/requirements-dashboard.txt` 后可完整校验。
 
 ## 发布清单
 

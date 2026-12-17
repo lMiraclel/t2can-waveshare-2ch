@@ -9,7 +9,7 @@ core = (root/'can_core.h').read_text(encoding='utf-8')
 web = (root/'web_api.h').read_text(encoding='utf-8')
 s3xy = (root/'s3xy_ble.h').read_text(encoding='utf-8')
 idx = (root/'index_html.h').read_text(encoding='utf-8')
-spec = importlib.util.spec_from_file_location('build_dashboard', root/'tools'/'build_dashboard.py')
+spec = importlib.util.spec_from_file_location('build_dashboard', root/'tools'/'_internal'/'build_dashboard.py')
 builder = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(builder)
 

@@ -34,7 +34,7 @@ if ([string]::IsNullOrWhiteSpace($ProjectPath)) {
 $sketch = (Resolve-Path -LiteralPath $ProjectPath).ProviderPath
 $sketchFiles = @(Get-ChildItem -LiteralPath $sketch -Filter '*.ino' -File)
 if ($sketchFiles.Count -ne 1) { throw 'Expected exactly one root .ino file.' }
-foreach ($required in @('web/dashboard_source_en.html', 'web/dashboard_source_zh.html', 'tools/build_dashboard.py')) {
+foreach ($required in @('web/dashboard_source_en.html', 'web/dashboard_source_zh.html', 'tools/_internal/build_dashboard.py')) {
     if (!(Test-Path -LiteralPath (Join-Path $sketch $required) -PathType Leaf)) {
         throw "Missing project file: $required"
     }
@@ -97,7 +97,7 @@ staged = destination / sketches[0].stem
 shutil.copytree(project, staged, ignore=ignore)
 source_file = 'dashboard_source_en.html' if language == 'en' else 'dashboard_source_zh.html'
 subprocess.run([
-    sys.executable, str(staged / 'tools/build_dashboard.py'),
+    sys.executable, str(staged / 'tools/_internal/build_dashboard.py'),
     '--source', str(staged / 'web' / source_file),
     '--output', str(staged / 'index_html.h'),
 ], check=True)
