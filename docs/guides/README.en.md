@@ -52,8 +52,8 @@ icon tiles, two-column feature cards on Home, a floating tab bar, and a
 `All settings / Driving assist / Lane & steering / R79 / Lab / System` filter strip on
 Settings that only hides rows — it never changes a setting.
 
-The Pages site also hosts `demo/` (feature overview) and `demo/dashboard.html`
-(offline console). Both are pure front-end mocks and never contact a device.
+The Pages site also hosts the offline console as `dashboard-demo.html` (Chinese and
+English builds). It is a pure front-end mock and never contacts a device.
 
 > The restyle is one appended `<style>` block. Remove it and the previous look returns;
 > no element id, route or event handler was touched.
