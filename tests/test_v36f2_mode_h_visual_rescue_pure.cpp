@@ -1,6 +1,6 @@
 #include <cassert>
 #include <cstdint>
-#include "../nag_human_v4_pure.h"
+#include "fixtures/mode_h_legacy/nag_human_v4_pure.h"
 
 static void primeMoving(NagHumanV4StatePure &state, uint32_t seed) {
   nagHumanV4InitPure(state, seed);

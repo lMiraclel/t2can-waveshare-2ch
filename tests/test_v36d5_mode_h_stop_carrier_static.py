@@ -4,7 +4,7 @@ ino = next(ROOT.glob('*.ino')).read_text()
 core = (ROOT/'can_core.h').read_text()
 web = (ROOT/'web_api.h').read_text()
 dash = (ROOT/'web/dashboard_source_en.html').read_text()
-variant = (ROOT/'nag_mode_h_variant_pure.h').read_text()
+variant = (ROOT/'tests/fixtures/mode_h_legacy/nag_mode_h_variant_pure.h').read_text()
 
 assert '#define FW_VERSION "ws2ch-1.0"' in ino
 assert 'H_STOP_HARD_PAUSE' in variant and 'H_STOP_STOCK_CARRIER' in variant

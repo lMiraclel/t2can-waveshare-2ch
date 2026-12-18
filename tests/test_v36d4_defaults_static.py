@@ -4,7 +4,7 @@ root = Path(__file__).resolve().parents[1]
 ino = next(root.glob('*.ino')).read_text(errors='ignore')
 logic = (root / 'vehicle_logic.h').read_text(errors='ignore')
 core = (root / 'can_core.h').read_text(errors='ignore')
-v3 = (root / 'nag_human_v3_pure.h').read_text(errors='ignore')
+v3 = (root / 'tests/fixtures/mode_h_legacy/nag_human_v3_pure.h').read_text(errors='ignore')
 fixed = (root / 'r79_fixed_policy_pure.h').read_text(errors='ignore')
 dash = (root / 'web/dashboard_source_en.html').read_text(errors='ignore')
 

@@ -168,7 +168,10 @@ class ModeHContracts(unittest.TestCase):
         assert 'R79_FIXED_QUIET_DELAY_MS_PURE = 150u' in fixed
         assert 'r79FixedFastEcho' in vehicle and 'r79FixedTick' in vehicle
         assert '/api/r79/stats' in web and '/api/r79/update' in web
-        assert 'R79 Status' in dash and 'Read-only production status' in dash
+        # Dashboard copy was rebuilt in the iOS-card redesign; keep checking the
+        # same intent: the R79 panel and its read-only production status are shown.
+        assert 'R79 AP Control' in dash and '/api/r79/stats' in dash
+        assert 'Read-only values from the latest real CAN B 0x3FD' in dash
 
         assert 'modeHRev3' not in dash
         assert 'humanV3Direction' not in dash
@@ -200,7 +203,7 @@ class ModeHContracts(unittest.TestCase):
                       'H3_CARRIER_FOLLOW_STOCK', 'H3_HO_TIERED_1_2']:
             assert token in v3, token
         assert 'Mode H' in dash
-        assert 'R79 Status' in dash
+        assert '/api/r79/stats' in dash
         print('PASS v3.8 fixed defaults static')
 
     def test_mode_h_stop_carrier(self):

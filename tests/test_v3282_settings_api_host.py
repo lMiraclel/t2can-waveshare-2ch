@@ -224,7 +224,7 @@ bool nagCfgPersist(const NagConfig &,const NagHumanV4ConfigPure &,uint8_t){obser
         cls.scratch=tempfile.TemporaryDirectory(prefix="v3282-api-")
         source=Path(cls.scratch.name)/"probe.cpp";source.write_text(code+CASES)
         cls.binary=Path(cls.scratch.name)/"probe"
-        subprocess.run([os.environ.get("CXX","c++"),"-std=c++17","-Wall","-Wextra","-Werror","-Wno-unused-function","-Wno-unused-const-variable","-Wno-misleading-indentation","-I",str(ROOT),str(source),"-o",str(cls.binary)],check=True)
+        subprocess.run([os.environ.get("CXX","c++"),"-std=c++17","-Wall","-Wextra","-Werror","-Wno-unused-function","-Wno-unused-const-variable","-Wno-misleading-indentation","-I",str(ROOT),"-I",str(ROOT/"tests"/"fixtures"/"mode_h_legacy"),str(source),"-o",str(cls.binary)],check=True)
 
     @classmethod
     def tearDownClass(cls):

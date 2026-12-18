@@ -2,7 +2,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 ino = next(root.glob('*.ino')).read_text(encoding='utf-8')
-variant = (root / 'nag_mode_h_variant_pure.h').read_text(encoding='utf-8')
+variant = (root / 'tests/fixtures/mode_h_legacy/nag_mode_h_variant_pure.h').read_text(encoding='utf-8')
 core = (root / 'can_core.h').read_text(encoding='utf-8')
 vehicle = (root / 'vehicle_logic.h').read_text(encoding='utf-8')
 web = (root / 'web_api.h').read_text(encoding='utf-8')

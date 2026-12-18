@@ -4,7 +4,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 INO = next(ROOT.glob("*.ino")).read_text(encoding="utf-8")
 CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
-VARIANT = (ROOT / "nag_mode_h_variant_pure.h").read_text(encoding="utf-8")
+VARIANT = (ROOT / "tests/fixtures/mode_h_legacy/nag_mode_h_variant_pure.h").read_text(encoding="utf-8")
 DASH = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 WEB = (ROOT / "web_api.h").read_text(encoding="utf-8")
 CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf-8")

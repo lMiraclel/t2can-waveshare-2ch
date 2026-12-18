@@ -15,7 +15,7 @@ checks = {
     'summon_state_pure.h': [
         'summonBusMaskNamePure',
     ],
-    'nag_human_v1_pure.h': [
+    'tests/fixtures/mode_h_legacy/nag_human_v1_pure.h': [
         'nagHumanV1DefaultConfigPure',
         'nagHumanV1SanitizePeakRangePure',
     ],

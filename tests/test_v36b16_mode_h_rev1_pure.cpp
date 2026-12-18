@@ -1,6 +1,6 @@
 #include <cassert>
 #include <cstdint>
-#include "nag_human_v1_pure.h"
+#include "fixtures/mode_h_legacy/nag_human_v1_pure.h"
 
 static uint16_t movingSpeedRaw() { return 600u; } // 8 kph
 
