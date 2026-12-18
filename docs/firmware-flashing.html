@@ -145,8 +145,13 @@
             if (!r.ok) throw new Error(label + "镜像 " + url.pathname + " HTTP " + r.status);
             var bytes = Number(r.headers.get("content-length") || 0);
             var file = url.pathname.split("/").pop();
+            // GitHub Pages gzips the (mostly 0xFF) 16 MiB image to ~1.2 MB, and
+            // Accept-Encoding cannot be forced from script, so content-length is the
+            // compressed size here. Say which one it is instead of pretending.
+            var size = bytes ? (bytes / 1048576).toFixed(1) + " MB" : "大小未知";
+            var gz = r.headers.get("content-encoding");
             ok.push(label + " " + (m.version || "") + " · " + file + " · " +
-                    (bytes ? (bytes / 1048576).toFixed(1) + " MB" : "大小未知"));
+                    (gz ? "整片就绪（gzip 传输 " + size + "）" : size));
           });
         })
         .catch(function (e) { firstError = firstError || e.message; });

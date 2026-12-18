@@ -29,7 +29,7 @@
   `manifest.json` 的 `git_sha`，同版本号换了代码就退出并提示先升 `FW_VERSION`
   （`--allow-version-reuse` 可强制）；`check.py` 收尾 warn 包与 HEAD 是否对齐；
   Pages workflow 把“固件编自哪个 commit / 本次部署的提交”写进运行摘要。
-- 刷机页自检通过时连文件名一起显示（`中文 ws2ch-1.1 · factory-zh-ws2ch-1.1.bin · 16.0 MB`）。
+- 刷机页自检通过时连文件名一起显示（`中文 ws2ch-1.1 · factory-zh-ws2ch-1.1.bin · 整片就绪（gzip 传输 1.2 MB）`）。
 
 ## ws2ch-1.0
 

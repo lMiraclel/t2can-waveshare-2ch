@@ -145,8 +145,11 @@ python3 tools/sync_installer.py --release-urls       # 旧行为：绝对 Releas
 - `tools/build_site.py` 开头会带 `--require-images` 跑一遍，打包前兜底；
 - 刷机页自身也有一段自检：打开页面就读两个 manifest、判同源、`HEAD` 拿大小，
   不合格就把“刷入”按钮变灰并写明原因，不用等到点下去才看 `Failed to fetch`；
-  通过时连文件名一起显示（`中文 ws2ch-1.1 · factory-zh-ws2ch-1.1.bin · 16.0 MB`），
+  通过时连文件名一起显示（`中文 ws2ch-1.1 · factory-zh-ws2ch-1.1.bin · 整片就绪（gzip 传输 1.2 MB）`），
   刷之前就知道手里是哪一版。
+  注意那个 1.2 MB 是**传输**体积：GitHub Pages 会把 16 MiB 整片（大部分是 0xFF）压到 ~1.2 MB，
+  浏览器下载时自动解压，`Accept-Encoding` 脚本改不了，所以页面直说“gzip 传输”，不冒充镜像大小。
+  本地 `http.server` 不压，那里显示的就是 `16.0 MB`。
 
 ## 忘记升版本号：三道闸
 
@@ -187,7 +190,8 @@ PY Final-Build/T2CAN-Universal-v3.30.3.ws2ch-1.1.zh.OTA.bin
 - [ ] 改了固件就先动 `#define FW_VERSION`：`release.py` 没报“版本号没升”才算过；
 - [ ] `python3 tools/sync_installer.py --check --require-images` 通过；
 - [ ] `docs/manifest-*.json` 里 `path` 是 `bin/factory-<lang>-<version>.bin`、`offset` 是 `0`（整片镜像）；
-- [ ] 刷机页顶部显示“固件自检通过：中文 … · 英文 …”，且大小约 16.0 MB；
+- [ ] 刷机页顶部显示“固件自检通过：中文 … · 英文 …”，文件名形如 `factory-zh-ws2ch-1.1.bin`
+      （Pages 上是“整片就绪（gzip 传输 1.2 MB）”，本地是 `16.0 MB`）；
 - [ ] `docs/guides/README.zh-CN.md` 里的接线表与 `WIRING_X179.md` 一致；
 - [ ] 明确写出“未在真车验证”。
 
