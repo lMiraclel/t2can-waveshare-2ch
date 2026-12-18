@@ -10,7 +10,7 @@
       "improv": false,
       "parts": [
         {
-          "path": "bin/factory-zh.bin",
+          "path": "bin/factory-zh-ws2ch-1.1.bin",
           "offset": 0
         }
       ]

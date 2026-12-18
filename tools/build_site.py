@@ -27,7 +27,7 @@ def run(script: str, *args: str) -> None:
 def verify_installer() -> None:
     """Fail the site build when docs/bin drifted from the image it should ship.
 
-    The browser installer flashes docs/bin/factory-*.bin, so a stale or missing copy
+    The browser installer flashes docs/bin/factory-<lang>-<version>.bin, so a stale or missing copy
     ships the wrong image while every version string still matches. The check itself
     lives in tools/sync_installer.py so there is only one implementation.
     """

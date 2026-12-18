@@ -78,6 +78,8 @@ shasum -a 256 {{SKETCH}}.{{VERSION}}.zh.FULLFLASH.merged.bin
 
 - 版本号只有一个来源：改 `#define FW_VERSION` 之后，产物名、tag、manifest 全跟着变，模板里的 `{{VERSION}}` 也只需换一处
 - 大小和 sha256 直接从 `Final-Build/manifest.json` 抄，不要手算
-- 刷机页的 manifest 指向同源 `bin/factory-{{LANG}}.bin`，那两张图由 Pages workflow 从 `{{VERSION}}` 这个 Release 拉取，
+- 刷机页的 manifest 指向同源 `bin/factory-{{LANG}}-{{VERSION}}.bin`，那两张图由 Pages workflow 从 `{{VERSION}}` 这个 Release 拉取，
   所以 **Release 必须先建好**，否则 workflow 直接失败（不会再出现“页面能打开、刷写却提取失败”）
-- 建 Release 的顺序：先 Publish 一个无资产的空 Release，再分两批附件上传（两个 OTA，再两个 16 MiB 整片）
+- 建 Release 的顺序：先 Publish 一个无资产的空 Release，再分两批附件上传（两个 OTA，再两个 16 MiB 整片），
+  最后把 `Final-Build/manifest.json` 也传上去：下一次同版本号再打时，`release.py` 靠它记的 `git_sha`
+  判断“代码变了但版本号没升”并直接拦住

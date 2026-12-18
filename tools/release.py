@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import urllib.request
 import zlib
 from pathlib import Path
 
@@ -78,6 +79,72 @@ LANGS = {"en": "en", "zh-CN": "zh"}
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     print("+", " ".join(str(c) for c in cmd))
     return subprocess.run([str(c) for c in cmd], check=True, text=True, **kw)
+
+
+def git(*args: str) -> str:
+    """Read-only git query; "" when git or the repository is unavailable."""
+    try:
+        return subprocess.run(
+            ["git", *args], cwd=ROOT, check=True, text=True,
+            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL,
+        ).stdout.strip()
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+
+
+GIT_SHA = git("rev-parse", "--short=12", "HEAD") or "unknown"
+GIT_DIRTY = bool(git("status", "--porcelain"))
+
+
+def published_manifest(tag: str) -> dict | None:
+    """manifest.json stored on the Release for `tag`, or None if it has none.
+
+    Every image's identity is recorded there, including the commit it was built
+    from, so a second build of the same version number can be caught before it
+    spends ten minutes compiling and overwrites a published release.
+    """
+    remote = git("remote", "get-url", "origin")
+    match = re.search(r"github\.com[:/]+([^/]+)/([^/\s]+?)(?:\.git)?$", remote)
+    if not match:
+        return None
+    owner, repo = match.group(1), match.group(2)
+    api = f"https://api.github.com/repos/{owner}/{repo}/releases/tags/{tag}"
+    try:
+        with urllib.request.urlopen(
+            urllib.request.Request(api, headers={"Accept": "application/vnd.github+json"}), timeout=20
+        ) as resp:
+            release = json.load(resp)
+        asset = next(a for a in release.get("assets", []) if a.get("name") == "manifest.json")
+        with urllib.request.urlopen(asset["browser_download_url"], timeout=20) as resp:
+            return json.load(resp)
+    except Exception:  # noqa: BLE001  (404 = not published yet; offline = skip the guard)
+        return None
+
+
+def check_version_unused() -> None:
+    """Refuse to rebuild a version that is already published from another commit.
+
+    This is the guard for "I changed the firmware but forgot to bump FW_VERSION":
+    without it the fresh images silently take the old version's file names, and
+    anyone flashing "the same version" gets different code than last time.
+    """
+    published = published_manifest(RELEASE_TAG)
+    if not published:
+        print(f"  version {VERSION}: nothing published under this tag yet")
+        return
+    built_from = published.get("git_sha")
+    if not built_from:
+        print(f"  version {VERSION}: published before git_sha was recorded, guard skipped")
+        return
+    if built_from == GIT_SHA:
+        print(f"  version {VERSION}: already published from this commit ({GIT_SHA})")
+        return
+    raise SystemExit(
+        f"版本号没升：Release {RELEASE_TAG} 已经用 {built_from} 编过，现在 HEAD 是 {GIT_SHA}"
+        f"{' (工作区有未提交改动)' if GIT_DIRTY else ''}。\n"
+        f"先把 {SKETCH.name} 里的 #define FW_VERSION 升一版（例如 ws2ch-1.2），"
+        "确认就是要重发同一版本时再加 --allow-version-reuse。"
+    )
 
 
 def find_arduino_cli(explicit: str | None) -> Path:
@@ -247,6 +314,7 @@ def main() -> int:
     ap.add_argument("--jobs", type=int, default=0, help="parallel compiler jobs; 0 uses all detected CPU cores (default: 0)", )
     ap.add_argument("--out", default=str(OUT_DIR), help="artifact directory (default: Final-Build)")
     ap.add_argument("--check", action="store_true", help="validate the version plumbing and print the artifact plan, compile nothing")
+    ap.add_argument("--allow-version-reuse", action="store_true", help="build a version number that is already published from another commit")
     args = ap.parse_args()
     if args.jobs < 0:
         ap.error("--jobs must be 0 (automatic) or a positive integer")
@@ -256,6 +324,7 @@ def main() -> int:
         print(f"sketch       {SKETCH.name}")
         print(f"version      {VERSION}")
         print(f"release tag  {RELEASE_TAG}")
+        print(f"build from   {GIT_SHA}{' (dirty working tree)' if GIT_DIRTY else ''}")
         for suffix in LANGS.values():
             ota, full = artifact_names(suffix)
             print(f"artifact     {ota}")
@@ -263,6 +332,9 @@ def main() -> int:
         print(f"image proof  {REQUIRED_STRINGS[-1].decode()}")
         print(f"output dir   {out}")
         return 0
+
+    if not args.allow_version_reuse:
+        check_version_unused()
 
     cli = find_arduino_cli(args.arduino_cli)
     out.mkdir(parents=True, exist_ok=True)
@@ -280,7 +352,8 @@ def main() -> int:
     work = Path(tempfile.mkdtemp(prefix="t2can-build-"))
     headers = dashboard_variants()
     manifest: dict[str, object] = {
-        "tag": RELEASE_TAG, "version": VERSION, "board": "Waveshare ESP32-S3-CAN-2CH (and -2CH-U)", "fqbn": FQBN,
+        "tag": RELEASE_TAG, "version": VERSION, "git_sha": GIT_SHA, "git_dirty": GIT_DIRTY,
+        "board": "Waveshare ESP32-S3-CAN-2CH (and -2CH-U)", "fqbn": FQBN,
         "arduino_core": "esp32:esp32@3.3.12", "library": "autowp-mcp2515@1.3.1", "flash_size": "16MB",
         "app_partition": "0x10000 (3MB, dual OTA)", "files": {},
         }

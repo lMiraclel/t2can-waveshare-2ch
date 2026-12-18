@@ -9,8 +9,19 @@
 | 改完东西先体检 | `python3 tools/check.py` |
 
 `release.py` 跑完会自动更新 `docs/manifest-*.json`，把刷机地址指向**同源**的
-`bin/factory-<lang>.bin`，并把 `Final-Build/` 里的整片镜像拷进 `docs/bin/`，
+`bin/factory-<lang>-<version>.bin`，并把 `Final-Build/` 里的整片镜像拷进 `docs/bin/`，
 **不需要**再单独跑 `sync_installer.py`。
+
+镜像文件名里带版本（`factory-zh-ws2ch-1.1.bin`），换版就换名字，旧的自动删掉；
+`--check --require-images` 还会用 `Final-Build/manifest.json` 的 sha256 核对
+`docs/bin/` 里那份内容是不是这个版本编的，文件名对、内容不对一样 FAIL。
+
+## 忘改 FW_VERSION 会被拦住
+
+`release.py` 编译前先看该 tag 已发布的 `manifest.json` 里记的 `git_sha`：
+和当前 HEAD 不同就退出，提示先升 `#define FW_VERSION`
+（确认要重发同一版：`--allow-version-reuse`）。`manifest.json` 里同时记
+`git_sha` / `git_dirty`，`check.py` 收尾会 warn “Final-Build 是 <sha> 编的，当前 HEAD 是 <sha>”。
 
 刷机地址必须是同源：ESP Web Tools 用 `fetch()` 读固件，GitHub Release 资产
 （`…/releases/download/…` 会 302 到 `release-assets.githubusercontent.com`）不带

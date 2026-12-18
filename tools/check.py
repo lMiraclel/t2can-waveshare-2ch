@@ -6,7 +6,7 @@ Collects the checks that used to live inside individual build scripts:
   1. the sketch's FW_VERSION is the version the site hands out
      (docs/manifest-*.json, and the flashing page still reads it instead of
      hard-coding a number)
-  2. docs/manifest-*.json point at same-origin bin/factory-*.bin (cross-origin
+  2. docs/manifest-*.json point at same-origin bin/factory-<lang>-<version>.bin (cross-origin
      Release URLs are blocked by CORS and surface as「提取失败」), and docs/bin
      stays git-ignored so the 16 MiB images never enter history
   3. index_html.h / index_html_en.h / index_html_zh-CN.h still carry the
@@ -80,8 +80,9 @@ def check_installer_manifests() -> list[str]:
 
     # docs/bin is where the Pages workflow drops the images; it must stay ignored
     # so a local build never commits 2 x 16 MiB.
+    probe = f"docs/bin/factory-zh-{load_release().VERSION}.bin"
     ignored = subprocess.run(
-        ["git", "check-ignore", "-q", "docs/bin/factory-zh.bin"], cwd=ROOT,
+        ["git", "check-ignore", "-q", probe], cwd=ROOT,
         capture_output=True, text=True,
     )
     if ignored.returncode != 0:
@@ -177,6 +178,23 @@ def check_embedded_language() -> list[str]:
     return problems
 
 
+def build_origin_note(release) -> list[str]:
+    """Not pass/fail: says whether Final-Build/ was produced from the current HEAD."""
+    manifest = ROOT / "Final-Build" / "manifest.json"
+    if not manifest.is_file():
+        return [" Final-Build/manifest.json 不存在：本地还没有这一轮的编译产物"]
+    data = json.loads(manifest.read_text(encoding="utf-8"))
+    built = data.get("git_sha")
+    head = release.GIT_SHA
+    if not built:
+        return [f" Final-Build 没记录构建 commit；当前 HEAD 是 {head}"]
+    if built != head:
+        return [f" Final-Build 是 {built} 编的，当前 HEAD 是 {head}：包比代码旧，重跑 tools/release.py 才对齐"]
+    if data.get("git_dirty"):
+        return [f" Final-Build 来自 {built}，但编的时候工作区有未提交改动"]
+    return []
+
+
 def main() -> int:
     release = load_release()
     checks = [
@@ -202,6 +220,8 @@ def main() -> int:
             print(f"ok    {label}")
     passed = len(checks) - failed - skipped
     print(f"\n{passed}/{len(checks)} 项通过" + (f"，{skipped} 项跳过" if skipped else ""))
+    for note in build_origin_note(release):
+        print(f"warn {note}")
     return 1 if failed else 0
 
 

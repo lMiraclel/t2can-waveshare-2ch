@@ -13,7 +13,7 @@
 - 状态 JSON 新增 `lenReject` / `armCapped` / `tickStalls` / `maxWindows` 四个字段。
 
 ### 刷机页「提取失败」与中文包刷出英文
-- 刷机 manifest 改回**同源** `bin/factory-<lang>.bin`：ESP Web Tools 用 `fetch()` 读固件，
+- 刷机 manifest 改回**同源** `bin/factory-<lang>-<version>.bin`：ESP Web Tools 用 `fetch()` 读固件，
   GitHub Release 资产（302 到 `release-assets.githubusercontent.com`）不带
   `Access-Control-Allow-Origin`，浏览器拦掉响应体，对话框只剩 `Failed to fetch`（中文即「提取失败」）。
 - 镜像仍不进 git：`.github/workflows/pages.yml` 在部署前用 `gh release download` 把当前
@@ -22,6 +22,14 @@
 - `release.py` 每次编译后解出镜像里的 gzip 面板，校验 `<html lang>` 与汉字数（zh-CN > 500 汉字、
   en 0 汉字），语言串了直接失败；开跑先删本次版本的旧产物，编译失败不会再留上一轮的包。
 - `tools/check.py` 新增“内嵌面板语言”一项，`index_html*.h` 与文件名语言不符会报出来。
+- 刷机镜像文件名带版本（`docs/bin/factory-zh-ws2ch-1.1.bin`），旧的自动清理：固定名会被
+  Pages CDN 缓存约 10 分钟，换版瞬间可能出现“新 manifest + 旧镜像”。内容身份另用
+  `Final-Build/manifest.json` 的 sha256 对账，文件名对、内容不对一样 FAIL。
+- `Final-Build/manifest.json` 新增 `git_sha` / `git_dirty`。`release.py` 编译前比对已发布
+  `manifest.json` 的 `git_sha`，同版本号换了代码就退出并提示先升 `FW_VERSION`
+  （`--allow-version-reuse` 可强制）；`check.py` 收尾 warn 包与 HEAD 是否对齐；
+  Pages workflow 把“固件编自哪个 commit / 本次部署的提交”写进运行摘要。
+- 刷机页自检通过时连文件名一起显示（`中文 ws2ch-1.1 · factory-zh-ws2ch-1.1.bin · 16.0 MB`）。
 
 ## ws2ch-1.0
 

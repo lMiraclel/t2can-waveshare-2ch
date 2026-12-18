@@ -58,18 +58,35 @@ jobs:
             echo "::error::Release $VERSION 还不存在。先创建 Release 并把 Final-Build/ 里的 4 个 bin 上传，再发布页面。"
             exit 1
           fi
+          # 把"这次上线的包是哪次提交编的"写进运行摘要：包和部署的提交不一致时一眼能看见
+          mkdir -p /tmp/mf
+          BUILT_FROM=""
+          if gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" --pattern manifest.json --dir /tmp/mf --clobber >/dev/null 2>&1; then
+            BUILT_FROM=$(python3 -c "import json;print(json.load(open('/tmp/mf/manifest.json')).get('git_sha') or '')" || true)
+          fi
+          echo "**发布 $VERSION** — Release 里的固件编自 \`${BUILT_FROM:-未记录}\`，本次部署的提交是 \`${GITHUB_SHA:0:12}\`" >> "$GITHUB_STEP_SUMMARY"
 
-      - name: 把 Release 固件放进 docs/bin（同源，绕开 CORS）
+      - name: 把 Release 固件放进 docs/bin（同源，版本进文件名，sha256 对账）
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
+          VERSION="${{ steps.fw.outputs.version }}"
+          STEM="${{ steps.fw.outputs.stem }}"
           mkdir -p docs/bin /tmp/fw
           for lang in zh en; do
-            name="${{ steps.fw.outputs.stem }}.${{ steps.fw.outputs.version }}.$lang.FULLFLASH.merged.bin"
-            gh release download "${{ steps.fw.outputs.version }}" --repo "$GITHUB_REPOSITORY" \
+            name="$STEM.$VERSION.$lang.FULLFLASH.merged.bin"
+            gh release download "$VERSION" --repo "$GITHUB_REPOSITORY" \
               --pattern "$name" --dir /tmp/fw --clobber
-            mv "/tmp/fw/$name" "docs/bin/factory-$lang.bin"
+            # 资产 digest 是 GitHub 自己算的 sha256；有就当场对账，防止传错文件
+            digest=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$VERSION" \
+              --jq ".assets[] | select(.name == \"$name\") | .digest // empty")
+            if [ -n "$digest" ]; then
+              echo "${digest#sha256:}  /tmp/fw/$name" | sha256sum -c -
+            else
+              echo "::warning::$name 没有 digest 字段，跳过 sha256 校验"
+            fi
+            mv "/tmp/fw/$name" "docs/bin/factory-$lang-$VERSION.bin"
           done
           ls -l docs/bin
 
