@@ -64,6 +64,7 @@
     <p class="note">首次刷写、换板、救砖都用这里；已经能上网的正常升级请走控制面板里的 OTA。
        进程条走完会提示断电重启，重启后连 <code>T2CAN-XXXX</code> 热点（密码 <code>12345678</code>），
        手机会自动弹出控制面板。</p>
+    <p class="note" id="preflight" style="margin-top:10px">正在检查固件地址…</p>
     <div class="row" style="margin-top:14px">
       <esp-web-install-button manifest="manifest-zh.json">
         <button slot="activate">刷入中文版</button>
@@ -104,6 +105,56 @@
       if (m && m.version) document.getElementById("fw-version").textContent = m.version;
     })
     .catch(function () {});
+</script>
+<script>
+  // 固件自检：ESP Web Tools 只会说 "Failed to fetch"，中文界面里就是“提取失败”。
+  // 在点按钮之前先自己验一遍：manifest 能读、固件和本页同源、文件真的在、大小合理。
+  (function () {
+    var box = document.getElementById("preflight");
+    function fail(text) {
+      box.className = "danger";
+      box.textContent = "固件自检未通过：" + text + "。现在点“刷入”只会得到「提取失败」，先修发布。";
+      var buttons = document.querySelectorAll("esp-web-install-button");
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].style.pointerEvents = "none";
+        buttons[i].style.opacity = "0.5";
+      }
+    }
+    if (location.protocol === "file:") {
+      fail("页面是本地文件打开的，浏览器不允许读 manifest 和固件；请用 https（GitHub Pages）打开");
+      return;
+    }
+    var langs = [["zh", "中文"], ["en", "英文"]];
+    var ok = [];
+    var firstError = null;
+    Promise.all(langs.map(function (item) {
+      var lang = item[0], label = item[1];
+      return fetch("manifest-" + lang + ".json", {cache: "no-store"})
+        .then(function (r) {
+          if (!r.ok) throw new Error("manifest-" + lang + ".json HTTP " + r.status);
+          return r.json();
+        })
+        .then(function (m) {
+          var build = (m.builds || [])[0] || {};
+          var part = (build.parts || [])[0] || {};
+          var url = new URL(part.path || "", location.href);
+          if (url.origin !== location.origin) {
+            throw new Error(label + "固件在 " + url.origin + "，和本页不同源，浏览器会按 CORS 拦掉");
+          }
+          return fetch(url.href, {method: "HEAD", cache: "no-store"}).then(function (r) {
+            if (!r.ok) throw new Error(label + "镜像 " + url.pathname + " HTTP " + r.status);
+            var bytes = Number(r.headers.get("content-length") || 0);
+            ok.push(label + " " + (m.version || "") + " · " +
+                    (bytes ? (bytes / 1048576).toFixed(1) + " MB" : "大小未知"));
+          });
+        })
+        .catch(function (e) { firstError = firstError || e.message; });
+    })).then(function () {
+      if (firstError) { fail(firstError); return; }
+      box.className = "note";
+      box.textContent = "固件自检通过：" + ok.join(" · ");
+    });
+  })();
 </script>
 </body>
 </html>

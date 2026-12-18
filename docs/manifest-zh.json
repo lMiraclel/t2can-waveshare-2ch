@@ -10,7 +10,7 @@
       "improv": false,
       "parts": [
         {
-          "path": "https://github.com/lMiraclel/t2can-waveshare-2ch/releases/download/ws2ch-1.1/T2CAN-Universal-v3.30.3.ws2ch-1.1.zh.FULLFLASH.merged.bin",
+          "path": "bin/factory-zh.bin",
           "offset": 0
         }
       ]

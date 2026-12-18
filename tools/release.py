@@ -28,6 +28,7 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -170,6 +171,44 @@ def verify_image(build: Path, app: Path) -> None:
     print(f"  verified {app.name}: {len(blob)} bytes, all feature markers present")
 
 
+def embedded_dashboard(app: Path) -> str:
+    """Return the gzip'd dashboard HTML that ended up inside the app image.
+
+    This is the only honest way to answer "中文包刷出来是英文": the language is a
+    byte property of the shipped image, not of the build log.
+    """
+    data = app.read_bytes()
+    start = 0
+    while True:
+        i = data.find(b"\x1f\x8b\x08", start)
+        if i < 0:
+            break
+        try:
+            html = zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(data[i:])
+        except zlib.error:
+            start = i + 1
+            continue
+        if b"<html" in html:
+            return html.decode("utf-8", "replace")
+        start = i + 1
+    raise SystemExit(f"{app.name}: no embedded dashboard html found; index_html.h was not the dashboard")
+
+
+def verify_language(app: Path, lang: str) -> None:
+    """Fail unless the image really carries the dashboard of the language it is named after."""
+    html = embedded_dashboard(app)
+    cjk = len(re.findall(r"[\u4e00-\u9fff]", html))
+    match = re.search(r'<html[^>]*lang="?([A-Za-z-]+)', html)
+    page_lang = match.group(1) if match else "?"
+    if lang == "zh-CN" and (page_lang != "zh-CN" or cjk < 500):
+        raise SystemExit(f"{app.name}: 中文变体里嵌的是 {page_lang}、{cjk} 个汉字 —— 语言串了，"
+                         "先查 web/dashboard_source_zh.html 和 build_dashboard.py 的 --source")
+    if lang == "en" and (page_lang != "en" or cjk):
+        raise SystemExit(f"{app.name}: 英文变体里嵌的是 {page_lang}、{cjk} 个汉字 —— 语言串了，"
+                         "先查 web/dashboard_source_en.html")
+    print(f"  language ok: {app.name} -> {page_lang}, {cjk} 汉字")
+
+
 def verify_factory(image: Path) -> None:
     """A full-flash image must cover all 16 MiB and carry both headers."""
     size = image.stat().st_size
@@ -228,6 +267,16 @@ def main() -> int:
     cli = find_arduino_cli(args.arduino_cli)
     out.mkdir(parents=True, exist_ok=True)
 
+    # A failed variant used to leave the previous run's file behind under the same
+    # name, so "zh" could still be last run's en image and nobody noticed until it
+    # was flashed. Start from an empty slot for this version instead.
+    for suffix in LANGS.values():
+        for name in artifact_names(suffix):
+            stale = out / name
+            if stale.is_file():
+                stale.unlink()
+                print(f"  removed stale {name}")
+
     work = Path(tempfile.mkdtemp(prefix="t2can-build-"))
     headers = dashboard_variants()
     manifest: dict[str, object] = {
@@ -239,6 +288,7 @@ def main() -> int:
     for lang, suffix in LANGS.items():
         app, build = compile_variant(lang, headers[lang], cli, work, args.jobs)
         verify_image(build, app)
+        verify_language(app, lang)
 
         merged = build / f"{STEM}.ino.merged.bin"
         if not merged.is_file():

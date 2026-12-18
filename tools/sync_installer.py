@@ -2,18 +2,23 @@
 """Write the browser-installer manifests served by GitHub Pages.
 
 GitHub Pages serves `docs/`, and `docs/firmware-flashing.html` points ESP Web
-Tools at `docs/manifest-zh.json` / `docs/manifest-en.json`. ESP Web Tools accepts
-an absolute URL in `parts[].path`, so the 16 MiB images live on the GitHub
-Release and `docs/` keeps only two ~400 byte manifests — nothing large enters git.
+Tools at `docs/manifest-zh.json` / `docs/manifest-en.json`.
 
-    python3 tools/sync_installer.py            # manifests -> release asset URLs
-    python3 tools/sync_installer.py --check    # verify only, write nothing
-    python3 tools/sync_installer.py --local    # offline: docs/bin/factory-<lang>.bin
+The firmware image **must be same-origin with the page**. ESP Web Tools reads
+`parts[].path` with `fetch()`; a GitHub Release asset redirects to
+`release-assets.githubusercontent.com`, which sends no
+`Access-Control-Allow-Origin`, so the browser blocks the body and the dialog
+ends in "Failed to fetch" (中文浏览器里就是「提取失败」). The download works in a
+plain browser tab, which is why the URL looked fine.
 
-The asset name is fixed by `tools/release.py`
-(`<stem>.<FW_VERSION>.<lang>.FULLFLASH.merged.bin`), so a URL always names one
-immutable upload. `--local` exists only for testing the page without network: it copies the
-image into `docs/bin/`, which is gitignored and must not be committed.
+    python3 tools/sync_installer.py              # default: bin/factory-<lang>.bin (same-origin)
+    python3 tools/sync_installer.py --check      # verify only, write nothing
+    python3 tools/sync_installer.py --release-urls   # old behaviour: absolute Release URLs
+
+The images themselves stay out of git (`.gitignore` keeps `docs/bin/*.bin`); the
+Pages workflow (`.github/workflows/pages.yml`) downloads the Release assets of
+`FW_VERSION` into `docs/bin/` right before publishing, so the deployed page
+serves them from its own origin while the repository stays small.
 """
 from __future__ import annotations
 
@@ -104,22 +109,39 @@ def build_manifest(existing: dict, lang: str, part_path: str, version: str) -> d
     return doc
 
 
+def manifest_part_path(path: Path) -> str | None:
+    try:
+        doc = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    builds = doc.get("builds") or []
+    if not builds:
+        return None
+    parts = builds[0].get("parts") or []
+    return parts[0].get("path") if parts else None
+
+
 def main() -> int:
     ap = argparse.ArgumentParser(description="Write docs/manifest-*.json for the browser installer.")
     ap.add_argument("--tag", default=None, help="release tag holding the images (default: FW_VERSION)")
     ap.add_argument("--version", default=None, help="defaults to FW_VERSION in the sketch")
+    ap.add_argument("--release-urls", action="store_true",
+                    help="absolute GitHub Release URLs (browser fetch is blocked by CORS; do not use on Pages)")
     ap.add_argument("--local", action="store_true",
-                    help="offline mode: copy images into docs/bin and use relative paths")
+                    help="deprecated alias: docs/bin + relative paths is now the default")
     ap.add_argument("--source", action="append", default=[], metavar="LANG=PATH",
-                    help="with --local, publish these images instead of Final-Build/ ones")
+                    help="publish these images instead of the Final-Build/ ones")
     ap.add_argument("--bin-dir", default=str(DEFAULT_BIN_DIR),
-                    help="with --local, directory holding <sketch>.<version>.<lang>.FULLFLASH.merged.bin")
+                    help="directory holding <sketch>.<version>.<lang>.FULLFLASH.merged.bin")
     ap.add_argument("--check", action="store_true", help="verify only, write nothing")
+    ap.add_argument("--require-images", action="store_true",
+                    help="with --check: also fail when docs/bin is empty (deploy-time artefact, absent in a clean clone)")
     args = ap.parse_args()
 
     version = args.version or firmware_version()
     tag = args.tag or version
     bin_dir = Path(args.bin_dir).resolve()
+    same_origin = not args.release_urls
     overrides = {}
     for item in args.source:
         lang, _, path = item.partition("=")
@@ -134,15 +156,19 @@ def main() -> int:
         mpath = DOCS / manifest_name
         dst = DOCS / "bin" / bin_name
 
-        if args.local:
+        if same_origin:
             src = overrides.get(lang) or (bin_dir / full_image_name(lang, version))
             part_path = f"bin/{bin_name}"
-            if not src.is_file():
+            if args.check:
+                if not dst.is_file() and args.require_images:
+                    problems.append(
+                        f"docs/bin/{bin_name}: missing; the page would 404. Run `python3 tools/sync_installer.py`")
+            elif not src.is_file():
                 problems.append(f"{src}: not found (pass --source {lang}=<path> to publish a local build)")
             else:
                 src_problems = factory_image_problems(src)
                 problems.extend(src_problems)
-                if not src_problems and not args.check:
+                if not src_problems:
                     if dst.is_file() and sha256(src) == sha256(dst):
                         pass
                     else:
@@ -152,44 +178,48 @@ def main() -> int:
                         print(f"copy  docs/bin/{bin_name} <- {src.parent.name}/{src.name} ({sha256(dst)})")
         else:
             part_path = release_url(tag, lang, version)
-            if args.check:
-                # The asset is not in this clone; only the manifest can be verified.
-                if not mpath.is_file():
-                    problems.append(f"docs/{manifest_name}: missing (run `python3 tools/sync_installer.py`)")
 
         doc = build_manifest(
             json.loads(mpath.read_text(encoding="utf-8")) if mpath.is_file() else {},
             lang, part_path, version,
         )
 
-        if mpath.is_file() and not args.check:
+        if args.check:
+            if not mpath.is_file():
+                problems.append(f"docs/{manifest_name}: missing (run `python3 tools/sync_installer.py`)")
+                continue
             current = json.loads(mpath.read_text(encoding="utf-8"))
-            got_path = (current.get("builds") or [{}])[0].get("parts", [{}])[0].get("path")
-            if current.get("version") == version and got_path == part_path:
+            got_path = manifest_part_path(mpath)
+            if current.get("version") != version:
+                problems.append(f"docs/{manifest_name}: version {current.get('version')!r}, sketch has {version!r}")
+            if got_path != part_path:
+                problems.append(f"docs/{manifest_name}: points at {got_path!r}, expected {part_path!r}")
+            if got_path and got_path.startswith(("http://", "https://")):
+                problems.append(
+                    f"docs/{manifest_name}: {got_path!r} is cross-origin; the browser blocks it "
+                    "(CORS) and the installer shows「提取失败」/\"Failed to fetch\"")
+            continue
+
+        if mpath.is_file():
+            current = json.loads(mpath.read_text(encoding="utf-8"))
+            if current.get("version") == version and manifest_part_path(mpath) == part_path:
+                continue
+            if mpath.read_text(encoding="utf-8") == json.dumps(doc, indent=2, ensure_ascii=False) + "\n":
                 continue
 
-        text = json.dumps(doc, indent=2, ensure_ascii=False) + "\n"
-        if mpath.is_file() and mpath.read_text(encoding="utf-8") == text:
-            continue
-        if args.check:
-            if mpath.is_file():
-                current = json.loads(mpath.read_text(encoding="utf-8"))
-                got_path = (current.get("builds") or [{}])[0].get("parts", [{}])[0].get("path")
-                problems.append(
-                    f"docs/{manifest_name}: points at {got_path!r}, expected {part_path!r}"
-                    f"{' (--local was passed)' if args.local else ''}"
-                )
-        else:
-            mpath.write_text(text, encoding="utf-8")
-            changed += 1
-            print(f"write docs/{manifest_name} (version {version}, tag {tag})")
+        # newline="" keeps LF even on Windows, so CI and the working copy agree
+        with mpath.open("w", encoding="utf-8", newline="\n") as fh:
+            fh.write(json.dumps(doc, indent=2, ensure_ascii=False) + "\n")
+        changed += 1
+        print(f"write docs/{manifest_name} (version {version}, "
+              f"{'bin/' if same_origin else tag} → {part_path})")
 
     if args.check:
         for p in problems:
             print(f"FAIL {p}", file=sys.stderr)
         if problems:
             return 1
-        print(f"OK: manifests point at {tag} (version {version})")
+        print(f"OK: manifests are same-origin for {version} (bin/factory-*.bin)")
         return 0
 
     for p in problems:

@@ -12,6 +12,17 @@
 - CAN 任务停顿 >500 ms 作废本轮静默判据（`TLS_NR_TICK_GAP_MS`），不再把“我们自己没在跑”误判成整车唤醒。
 - 状态 JSON 新增 `lenReject` / `armCapped` / `tickStalls` / `maxWindows` 四个字段。
 
+### 刷机页「提取失败」与中文包刷出英文
+- 刷机 manifest 改回**同源** `bin/factory-<lang>.bin`：ESP Web Tools 用 `fetch()` 读固件，
+  GitHub Release 资产（302 到 `release-assets.githubusercontent.com`）不带
+  `Access-Control-Allow-Origin`，浏览器拦掉响应体，对话框只剩 `Failed to fetch`（中文即「提取失败」）。
+- 镜像仍不进 git：`.github/workflows/pages.yml` 在部署前用 `gh release download` 把当前
+  `FW_VERSION` 的两张整片镜像放进 `docs/bin/` 再发布（Pages Source 选 GitHub Actions）。
+- 刷机页打开即自检：读两个 manifest、判同源、`HEAD` 取大小，不合格就把“刷入”变灰并写明原因。
+- `release.py` 每次编译后解出镜像里的 gzip 面板，校验 `<html lang>` 与汉字数（zh-CN > 500 汉字、
+  en 0 汉字），语言串了直接失败；开跑先删本次版本的旧产物，编译失败不会再留上一轮的包。
+- `tools/check.py` 新增“内嵌面板语言”一项，`index_html*.h` 与文件名语言不符会报出来。
+
 ## ws2ch-1.0
 
 版本号从 `v3.30.3-ws2can.0` 换成板卡+计数的 `ws2ch-1.0`，固件行为不变。

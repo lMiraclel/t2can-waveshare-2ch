@@ -78,7 +78,7 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 | 读取方 | 自动得到 |
 |---|---|
 | `tools/release.py` | `VERSION`、Release tag（= `FW_VERSION`）、产物名 `T2CAN-Universal-v3.30.3.ws2ch-1.1.<lang>.{OTA,FULLFLASH.merged}.bin`、链接后镜像的版本串校验 |
-| `tools/sync_installer.py` | `docs/manifest-*.json` 的 `version`，以及指向 `…/releases/download/<tag>/<产物名>` 的刷机地址 |
+| `tools/sync_installer.py` | `docs/manifest-*.json` 的 `version`，以及同源刷机地址 `bin/factory-<lang>.bin`（同时把 `docs/bin/` 里的镜像换成这个版本） |
 | `docs/firmware-flashing.html` | 页面加载时读 `manifest-zh.json`，不再手写 |
 
 发新版本：
@@ -94,9 +94,10 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 python tools/check.py
 ```
 
-依次检查三件事：版本一致性（`FW_VERSION` ↔ `docs/manifest-*.json` ↔ 刷机页仍从 manifest 读）、
-manifest 是否指向 Release 且 `docs/bin` 没被重新纳入 git、两个控制台 header 是否仍在 100 KB gzip 预算内。
-全过才返回 0，`build_site.py` 和 CI 都可以直接调。
+依次检查四件事：版本一致性（`FW_VERSION` ↔ `docs/manifest-*.json` ↔ 刷机页仍从 manifest 读）、
+manifest 是否指向同源 `bin/factory-*.bin` 且 `docs/bin` 仍被 git 忽略、三个内嵌 header
+（`index_html.h` / `index_html_en.h` / `index_html_zh-CN.h`）的语言是否和文件名一致、
+两个控制台 header 是否仍在 100 KB gzip 预算内。全过才返回 0，`build_site.py` 和 CI 都可以直接调。
 
 没装 `zopfli` 时体积检查会降级为 `skip` 并说明原因（zlib 压得更大，不能怪页面），
 按提示 `pip install -r tools/requirements-dashboard.txt` 后可完整校验。
@@ -104,39 +105,68 @@ manifest 是否指向 Release 且 `docs/bin` 没被重新纳入 git、两个控�
 ## 发布清单
 
 1. 把 `Final-Build/` 里 4 个 bin 传到 GitHub Release，tag 用 `#define FW_VERSION` 的原值（当前 `ws2ch-1.1`）；
-2. `docs/` 作为 Pages 发布目录，只含页面 + 两个 manifest，镜像不在其中；
-3. GitHub Pages 指向 `docs/`；
+2. 推 `docs/`，`/.github/workflows/pages.yml` 会发布 Pages：它在部署前用 `gh release download`
+   把该 tag 的两张 `*.FULLFLASH.merged.bin` 拉进 `docs/bin/factory-{zh,en}.bin`，再校验、上传 `docs/`；
+3. 一次性设置：仓库 Settings → Pages → Source 选 **GitHub Actions**（旧的分支部署只发 `docs/` 里的文件，
+   拉不进 Release 镜像；页面上的固件自检会直接报「不同源」）；
 4. `docs/manifest-*.json` 由脚本写，不要手工改（见下节）。
 
-## 刷机镜像：manifest 指向 Release 资产
+顺序很重要：**先发 Release，再推 docs/**。tag 不存在时 workflow 会明确报错并停住，
+不会发出一个镜像指向空地址的页面。
+
+## 刷机镜像：manifest 指向同源文件
 
 `docs/firmware-flashing.html` 里的 `<esp-web-install-button manifest="manifest-zh.json">`
-让浏览器去读 `docs/manifest-zh.json`，其中
-`parts[].path = "https://github.com/lMiraclel/t2can-waveshare-2ch/releases/download/<tag>/<产物名>"`、
-`offset = 0`。ESP Web Tools 允许 `path` 是绝对 URL，所以 16 MiB 镜像留在 Release，
-`docs/` 里只有一个几百字节的 manifest，git 不会因为镜像越滚越大。
+让浏览器去读 `docs/manifest-zh.json`，其中 `parts[].path = "bin/factory-zh.bin"`、
+`offset = 0` —— **和页面同一个源**。
+
+为什么不能指向 GitHub Release：ESP Web Tools 用 `fetch()` 读 `parts[].path`。
+Release 资产会 302 到 `release-assets.githubusercontent.com`（Azure Blob），
+那个响应**不带 `Access-Control-Allow-Origin`**，浏览器直接拦掉响应体，
+安装对话框最后只剩 `Failed to fetch`，中文界面里就是**「提取失败」**。
+在浏览器地址栏直接开那个 URL 是能下载的，所以只看链接永远看不出问题。
 
 ```bash
-python3 tools/sync_installer.py              # 按 FW_VERSION 写 manifest（指向 Release）
-python3 tools/sync_installer.py --check      # 只校验，不一致时退出码 1
-python3 tools/sync_installer.py --tag <tag>  # 指向别的 tag
-python3 tools/sync_installer.py --local      # 离线调试：拷进 docs/bin，用相对路径
+python3 tools/sync_installer.py                      # 默认：拷进 docs/bin，manifest 写 bin/factory-*.bin
+python3 tools/sync_installer.py --check              # 只校验（干净 clone 里没有 docs/bin 也能过）
+python3 tools/sync_installer.py --check --require-images   # 连镜像文件一起校验（build_site/CI 用）
+python3 tools/sync_installer.py --release-urls       # 旧行为：绝对 Release URL（会被 CORS 拦，别在 Pages 上用）
 ```
 
-- `tools/release.py` 打完包会自动调用它；
+- `tools/release.py` 打完包会自动调用它（默认同源模式）；
 - 资产名形如 `<sketch>.<FW_VERSION>.<lang>.FULLFLASH.merged.bin`，版本在名字里，每个 tag 天然唯一；
-- `docs/bin/` 只在 `--local` 时出现，已加入 `.gitignore`，不要提交；
-- `--local` 会拒绝 OTA/app 镜像（`0x8000` 处没有分区表魔数），避免 `offset 0` 写坏 bootloader；
-- `tools/build_site.py` 开头会跑 `--check`，打包前兜底。
+- `docs/bin/` 由本地脚本或 Pages workflow 生成，已加入 `.gitignore`，不要提交；
+- 会拒绝 OTA/app 镜像（`0x8000` 处没有分区表魔数），避免 `offset 0` 写坏 bootloader；
+- `tools/build_site.py` 开头会带 `--require-images` 跑一遍，打包前兜底；
+- 刷机页自身也有一段自检：打开页面就读两个 manifest、判同源、`HEAD` 拿大小，
+  不合格就把“刷入”按钮变灰并写明原因，不用等到点下去才看 `Failed to fetch`。
 
-跨域：镜像从 `github.com` 302 到 `objects.githubusercontent.com`，浏览器要能读响应体才能刷写。
-首次上线打开刷机页看控制台，出现 CORS 报错就把同一份镜像再挂到 jsDelivr 或对象存储，改 manifest 一行即可。
+## 中文包刷出来是英文：先量一下镜像
+
+`release.py` 现在会在每次编译后解出镜像里那段 gzip 面板（`index_html.h` 的
+`INDEX_HTML_GZ`），检查 `<html lang=…>` 和汉字数：zh-CN 必须 `lang=zh-CN` 且汉字 > 500，
+en 必须 `lang=en` 且 0 汉字，否则直接非零退出。手工核对同一个事实：
+
+```bash
+python3 - <<'PY'
+import gzip, io, re, sys
+data = open(sys.argv[1], 'rb').read()          # OTA 或 FULLFLASH 都行
+i = data.find(b'\x1f\x8b\x08')
+html = gzip.GzipFile(fileobj=io.BytesIO(data[i:])).read().decode('utf-8', 'replace')
+print(re.search(r'<html[^>]*lang="?([A-Za-z-]+)', html).group(1),
+      len(re.findall(r'[\u4e00-\u9fff]', html)), '汉字')
+PY Final-Build/T2CAN-Universal-v3.30.3.ws2ch-1.1.zh.OTA.bin
+```
+
+顺带把“残留旧文件”也堵上了：每次 `release.py` 开跑会先删掉本次版本的 4 个旧产物，
+某个语言编译失败时目录里就是空的，不会留一个看起来成功、其实是上一轮的包。
 
 ## 发布前的硬性检查
 
-- [ ] 两个变体都过了 `release.py` 的全部校验；
-- [ ] `python3 tools/sync_installer.py --check` 通过，且 Release 上确实存在 manifest 指向的那个资产名；
-- [ ] `docs/manifest-*.json` 里的 `offset` 是 `0`（整片镜像）；
+- [ ] 两个变体都过了 `release.py` 的全部校验（含语言校验）；
+- [ ] `python3 tools/sync_installer.py --check --require-images` 通过；
+- [ ] `docs/manifest-*.json` 里 `path` 是 `bin/factory-<lang>.bin`、`offset` 是 `0`（整片镜像）；
+- [ ] 刷机页顶部显示“固件自检通过：中文 … · 英文 …”，且大小约 16.0 MB；
 - [ ] `docs/guides/README.zh-CN.md` 里的接线表与 `WIRING_X179.md` 一致；
 - [ ] 明确写出“未在真车验证”。
 

@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Assemble the GitHub Pages tree (docs/) from the installer and demo.
 
-`docs/` is published to the `gh-pages` branch and is also served from the
-repository root of that branch, so every link here is relative:
+`docs/` is published to GitHub Pages by `.github/workflows/pages.yml`, which also
+drops the Release images into `docs/bin/` so the page serves them same-origin,
+so every link here is relative:
   /firmware-flashing.html  installer (ESP Web Tools)
   /dashboard-demo-zh.html, /dashboard-demo-en.html  offline dashboard mock
 """
@@ -26,12 +27,12 @@ def run(script: str, *args: str) -> None:
 def verify_installer() -> None:
     """Fail the site build when docs/bin drifted from the image it should ship.
 
-    The browser installer flashes docs/bin/factory-*.bin, so a stale copy ships
-    the wrong image while every version string still matches. The check itself
+    The browser installer flashes docs/bin/factory-*.bin, so a stale or missing copy
+    ships the wrong image while every version string still matches. The check itself
     lives in tools/sync_installer.py so there is only one implementation.
     """
     proc = subprocess.run(
-        [sys.executable, str(ROOT / "tools" / "sync_installer.py"), "--check"],
+        [sys.executable, str(ROOT / "tools" / "sync_installer.py"), "--check", "--require-images"],
         cwd=ROOT, text=True, capture_output=True,
     )
     if proc.stdout.strip():

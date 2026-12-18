@@ -1,0 +1,86 @@
+name: pages
+
+# Publishes docs/ to GitHub Pages with the firmware images copied in.
+#
+# Why not "Deploy from a branch /docs"? ESP Web Tools downloads parts[].path with
+# fetch(); a GitHub Release asset redirects to release-assets.githubusercontent.com,
+# which sends no Access-Control-Allow-Origin, so the browser blocks the body and
+# the installer ends in "Failed to fetch" (中文界面：「提取失败」). Serving the same
+# images from the Pages origin removes the cross-origin request entirely, while the
+# images themselves stay out of git: this job downloads the Release assets of
+# FW_VERSION into docs/bin right before publishing.
+#
+# One-time setup: Settings → Pages → Source = "GitHub Actions".
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: 读取 FW_VERSION 并确认 Release 存在
+        id: fw
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          VERSION=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import sync_installer as s; print(s.firmware_version())")
+          STEM=$(python3 -c "import sys; sys.path.insert(0, 'tools'); import sync_installer as s; print(s.sketch_stem())")
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "stem=$STEM" >> "$GITHUB_OUTPUT"
+          if ! gh release view "$VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "::error::Release $VERSION 还不存在。先创建 Release 并把 Final-Build/ 里的 4 个 bin 上传，再发布页面。"
+            exit 1
+          fi
+
+      - name: 把 Release 固件放进 docs/bin（同源，绕开 CORS）
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p docs/bin /tmp/fw
+          for lang in zh en; do
+            name="${{ steps.fw.outputs.stem }}.${{ steps.fw.outputs.version }}.$lang.FULLFLASH.merged.bin"
+            gh release download "${{ steps.fw.outputs.version }}" --repo "$GITHUB_REPOSITORY" \
+              --pattern "$name" --dir /tmp/fw --clobber
+            mv "/tmp/fw/$name" "docs/bin/factory-$lang.bin"
+          done
+          ls -l docs/bin
+
+      - name: 校验 manifest 指向同源镜像
+        run: python3 tools/sync_installer.py --check --require-images
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

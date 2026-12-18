@@ -6,9 +6,12 @@ Collects the checks that used to live inside individual build scripts:
   1. the sketch's FW_VERSION is the version the site hands out
      (docs/manifest-*.json, and the flashing page still reads it instead of
      hard-coding a number)
-  2. docs/manifest-*.json point at Release assets, and no image crept back into
-     docs/bin (the 16 MiB files must stay out of git)
-  3. both embedded dashboards still fit the 100 KB gzip budget
+  2. docs/manifest-*.json point at same-origin bin/factory-*.bin (cross-origin
+     Release URLs are blocked by CORS and surface as「提取失败」), and docs/bin
+     stays git-ignored so the 16 MiB images never enter history
+  3. index_html.h / index_html_en.h / index_html_zh-CN.h still carry the
+     language their name promises (咬住「中文包刷出来是英文」这类回退)
+  4. both embedded dashboards still fit the 100 KB gzip budget
 
 Exit code 0 only when every check passes, so CI can call it directly.
 Run from anywhere: `python3 tools/check.py`.
@@ -75,15 +78,14 @@ def check_installer_manifests() -> list[str]:
         lines = (proc.stderr or proc.stdout).strip().splitlines()
         problems += [f"installer manifests: {line}" for line in lines] or ["installer manifests: check failed"]
 
-    tracked = subprocess.run(
-        ["git", "ls-files", "docs/bin"], cwd=ROOT, capture_output=True, text=True,
+    # docs/bin is where the Pages workflow drops the images; it must stay ignored
+    # so a local build never commits 2 x 16 MiB.
+    ignored = subprocess.run(
+        ["git", "check-ignore", "-q", "docs/bin/factory-zh.bin"], cwd=ROOT,
+        capture_output=True, text=True,
     )
-    if tracked.returncode == 0 and tracked.stdout.strip():
-        names = ", ".join(tracked.stdout.split())
-        problems.append(
-            f"docs/bin is tracked again ({names}); images belong on the Release, "
-            "see `git rm --cached`"
-        )
+    if ignored.returncode != 0:
+        problems.append("docs/bin is no longer git-ignored; images must not enter git (see .gitignore)")
     return problems
 
 
@@ -128,11 +130,59 @@ def check_dashboard_budget() -> tuple[list[str], bool]:
     return problems, skipped
 
 
+def _embedded_html(path: Path) -> str:
+    """Inflate the gzip payload out of a generated index_html*.h byte array."""
+    import re
+    import zlib
+
+    text = path.read_text(encoding="utf-8")
+    payload = bytes(int(h, 16) for h in re.findall(r"0x([0-9A-Fa-f]{2})", text))
+    return zlib.decompressobj(16 + zlib.MAX_WBITS).decompress(payload).decode("utf-8", "replace")
+
+
+def check_embedded_language() -> list[str]:
+    """The checked-in headers must still carry the language their file name promises.
+
+    `index_html.h` is the default header the sketch includes (`#include "index_html.h"`);
+    each release swaps it for the language header. If someone regenerates one of them
+    from the wrong source, the zh image silently ships the English UI.
+    """
+    import re
+
+    expectations = {
+        "index_html.h": ("en", False),
+        "index_html_en.h": ("en", False),
+        "index_html_zh-CN.h": ("zh-CN", True),
+    }
+    problems: list[str] = []
+    for name, (lang, needs_cjk) in expectations.items():
+        path = ROOT / name
+        if not path.is_file():
+            problems.append(f"{name}: missing")
+            continue
+        try:
+            html = _embedded_html(path)
+        except Exception as exc:  # noqa: BLE001 - report and continue
+            problems.append(f"{name}: cannot inflate the payload ({exc})")
+            continue
+        match = re.search(r'<html[^>]*lang="?([A-Za-z-]+)', html)
+        got_lang = match.group(1) if match else "?"
+        cjk = len(re.findall(r"[\u4e00-\u9fff]", html))
+        if got_lang != lang:
+            problems.append(f"{name}: <html lang={got_lang}> but the file promises {lang}")
+        if needs_cjk and cjk < 500:
+            problems.append(f"{name}: only {cjk} 汉字 — the Chinese dashboard was regenerated from English")
+        if not needs_cjk and cjk:
+            problems.append(f"{name}: {cjk} 汉字 in an English header")
+    return problems
+
+
 def main() -> int:
     release = load_release()
     checks = [
         (f"版本一致性 ({release.VERSION})", lambda: check_version(release)),
-        ("刷机 manifest 指向 Release", check_installer_manifests),
+        ("刷机 manifest 同源", check_installer_manifests),
+        ("内嵌面板语言", check_embedded_language),
         ("控制台 gzip 体积", check_dashboard_budget),
     ]
     failed = skipped = 0

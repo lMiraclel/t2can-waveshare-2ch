@@ -8,13 +8,15 @@
 | **编译中英文固件**、打包、更新刷机地址 | `python3 tools/release.py` |
 | 改完东西先体检 | `python3 tools/check.py` |
 
-`release.py` 跑完会自动更新 `docs/manifest-*.json`，把刷机地址指向
-`https://github.com/lMiraclel/t2can-waveshare-2ch/releases/download/<tag>/<产物名>`，
+`release.py` 跑完会自动更新 `docs/manifest-*.json`，把刷机地址指向**同源**的
+`bin/factory-<lang>.bin`，并把 `Final-Build/` 里的整片镜像拷进 `docs/bin/`，
 **不需要**再单独跑 `sync_installer.py`。
 
-镜像本身不进 git：把 `Final-Build/` 里那 4 个文件传到对应 tag 的 Release 即可，
-Pages 只托管两个几百字节的 manifest。`docs/bin/` 只在本地离线调试时才用
-（`sync_installer.py --local`），已在 `.gitignore` 里。
+刷机地址必须是同源：ESP Web Tools 用 `fetch()` 读固件，GitHub Release 资产
+（`…/releases/download/…` 会 302 到 `release-assets.githubusercontent.com`）不带
+`Access-Control-Allow-Origin`，浏览器直接拦响应体，页面只会显示「提取失败」。
+所以镜像不进 git，而是由 `.github/workflows/pages.yml` 在部署前从 Release 拉进
+`docs/bin/` 再发布（Pages 的 Source 要选 GitHub Actions）。`docs/bin/` 已在 `.gitignore` 里。
 
 两个入口（`release.py` 和 `Compile-T2CAN-Variants.ps1`）的产物落在同一个 `Final-Build/`，
 文件名一致，命名跟着根目录那个 `.ino` 走：
@@ -32,9 +34,10 @@ Pages 只托管两个几百字节的 manifest。`docs/bin/` 只在本地离线�
 
 | 我想做 | 命令 |
 |---|---|
-| 已有编译好的整片镜像，本地离线调试刷机页 | `python3 tools/sync_installer.py --local --source zh=<xxx.FULLFLASH.merged.bin>` |
-| 从别的目录取镜像（配合 `--local`） | `python3 tools/sync_installer.py --local --bin-dir <dir>` |
-| 指向别的 tag（默认 = `FW_VERSION`） | `python3 tools/sync_installer.py --tag <tag>` |
+| 已有编译好的整片镜像，本地离线调试刷机页 | `python3 tools/sync_installer.py --source zh=<xxx.FULLFLASH.merged.bin>` |
+| 从别的目录取镜像 | `python3 tools/sync_installer.py --bin-dir <dir>` |
+| 只校验 manifest 与 `docs/bin/` 是否一致 | `python3 tools/sync_installer.py --check --require-images` |
+| 指向别的 tag（`--release-urls` 时才用） | `python3 tools/sync_installer.py --release-urls --tag <tag>` |
 | 只看版本号、tag 和产物名，不编译 | `python3 tools/release.py --check` |
 | 单独重建内嵌控制台 header | `python3 tools/_internal/build_dashboard.py --source web/dashboard_source_zh.html --output index_html.h` |
 
@@ -58,7 +61,7 @@ tools/
   build_site.py            ① 发布 demo 页面
   release.py               ② 编译 + 打包 + 写 manifest
   check.py                 ③ 体检（版本 / manifest / 体积）
-  sync_installer.py        进阶：刷机地址（--local 供离线调试）
+  sync_installer.py        进阶：刷机地址与 docs/bin（默认同源）
   _internal/
     build_dashboard.py     生成 index_html.h
     build_demo_preview.py  生成 docs/dashboard-demo-*.html
