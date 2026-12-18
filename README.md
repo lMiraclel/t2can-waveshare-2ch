@@ -5,8 +5,8 @@
 面向 **Waveshare ESP32-S3-CAN-2CH / -2CH-U** 的 T2CAN 固件。提供双路 CAN、网页控制面板、OTA 更新与回滚、外部 Wi-Fi 接入，以及 0x331 免重启补发功能。
 
 ## 快速访问
-- [网页刷写固件](docs/firmware-flashing.html)
-- [仪表离线演示](docs/dashboard-demo-zh.html)
+- [网页刷写固件](https://lmiraclel.github.io/t2can-waveshare-2ch/firmware-flashing.html)
+- [仪表离线演示](https://lmiraclel.github.io/t2can-waveshare-2ch/dashboard-demo-zh.html?previewAp=OFF&previewModel=3&previewTopology=2&previewTurn=1)
 - [中文完整教程](docs/guides/README.zh-CN.md) 
 - [X179 接线说明](docs/guides/WIRING_X179.md) 
 - [0x331 免重启说明](docs/guides/NO_REBOOT.md)
