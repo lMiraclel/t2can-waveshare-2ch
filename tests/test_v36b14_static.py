@@ -7,7 +7,7 @@ logic=(ROOT/'vehicle_logic.h').read_text()
 api=(ROOT/'web_api.h').read_text()
 dash=(ROOT/'web/dashboard_source_en.html').read_text()
 ulc=(ROOT/'ulc_stalk_confirm_pure.h').read_text()
-assert '#define FW_VERSION "ws2ch-1.0"' in ino
+assert '#define FW_VERSION "ws2ch-1.1"' in ino
 # Confirm-Free is fixed to the production CAN-B 0x3F8 compositor.
 assert 'ulcNoConfirmBusSelectablePure' not in ulc
 assert 'static void lab3f8ObserveCanB' in logic

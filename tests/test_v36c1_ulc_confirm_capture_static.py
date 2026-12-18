@@ -7,7 +7,7 @@ pure = (root / 'can_research_capture_pure.h').read_text(encoding='utf-8')
 api = (root / 'web_api.h').read_text(encoding='utf-8')
 html = (root / 'web/dashboard_source_en.html').read_text(encoding='utf-8')
 
-assert '#define FW_VERSION "ws2ch-1.0"' in ino
+assert '#define FW_VERSION "ws2ch-1.1"' in ino
 assert 'RESEARCH_CAPTURE_MODE_ULC_CONFIRM = 3' in cap
 assert 'RESEARCH_CAPTURE_ULC_CONFIRM_PRE_MS = 3000' in cap
 assert 'RESEARCH_CAPTURE_ULC_CONFIRM_POST_MS = 7000' in cap

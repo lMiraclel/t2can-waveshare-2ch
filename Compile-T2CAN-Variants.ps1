@@ -76,7 +76,7 @@ if (!$PrepareOnly) {
 $sketchName = $sketchFiles[0].Name
 $firmwareName = $sketchFiles[0].BaseName
 
-# Artifact names carry FW_VERSION verbatim ("ws2ch-1.0"), exactly like
+# Artifact names carry FW_VERSION verbatim ("ws2ch-1.1"), exactly like
 # tools/release.py: <sketch>.<version>.<lang>.{OTA,FULLFLASH.merged}.bin.
 # Parsed from the sketch so the version has one source of truth.
 $versionMatch = [regex]::Match((Get-Content -Raw -LiteralPath $sketchFiles[0].FullName),

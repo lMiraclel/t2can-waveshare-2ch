@@ -7,7 +7,7 @@ CORE = (ROOT / "can_core.h").read_text(encoding="utf-8")
 DASHBOARD = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
 
-assert '#define FW_VERSION "ws2ch-1.0"' in INO
+assert '#define FW_VERSION "ws2ch-1.1"' in INO
 assert "nagCfgVersion < 18u" in CORE
 assert 'stored.config = config;' in CORE
 assert "nagHumanV4MigrateV17DefaultPure(rev4Cfg)" in CORE

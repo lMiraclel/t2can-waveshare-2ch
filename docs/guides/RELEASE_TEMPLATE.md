@@ -9,7 +9,7 @@
 
 | 占位符 | 取值来源 |
 |---|---|
-| `{{VERSION}}` | 根目录 `.ino` 的 `#define FW_VERSION "…"`，当前 `ws2ch-1.0` |
+| `{{VERSION}}` | 根目录 `.ino` 的 `#define FW_VERSION "…"`，当前 `ws2ch-1.1` |
 | `{{SKETCH}}` | 根目录 `.ino` 文件名（不含 `.ino`），当前 `T2CAN-Universal-v3.30.3` |
 | 四个文件名、大小、sha256、偏移 | `Final-Build/manifest.json`（`python3 tools/release.py` 生成） |
 

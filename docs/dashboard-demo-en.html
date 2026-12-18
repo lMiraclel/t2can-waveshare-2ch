@@ -915,7 +915,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 (()=>{
   // Filled in by tools/_internal/build_demo_preview.py from the sketch's FW_VERSION,
   // so the demo never advertises a version the firmware no longer has.
-  const demoFw='ws2ch-1.0';
+  const demoFw='ws2ch-1.1';
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
   const model=[1,2,3,4,5,6].includes(requestedModel)?requestedModel:6;

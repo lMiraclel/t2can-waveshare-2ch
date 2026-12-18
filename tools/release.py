@@ -49,7 +49,7 @@ def read_fw_version() -> str:
 
     The sketch is the single source of truth: the release tag,
     Final-Build/manifest.json and the linked-image string proof all derive here.
-    The value is a scheme token, not a bare semver: "ws2ch-1.0" names the board
+    The value is a scheme token, not a bare semver: "ws2ch-1.1" names the board
     family and its own release counter, so the tag is the same string as-is.
     """
     match = re.search(r'^#define FW_VERSION "(?:v)?([^"\n]+)"$', SKETCH.read_text(encoding="utf-8"), re.M)
@@ -194,7 +194,7 @@ def sha256(path: Path) -> str:
 def artifact_names(suffix: str) -> tuple[str, str]:
     """(OTA, full flash) file names — identical to Compile-T2CAN-Variants.ps1.
 
-    The second token is FW_VERSION verbatim ("ws2ch-1.0"): it carries the board
+    The second token is FW_VERSION verbatim ("ws2ch-1.1"): it carries the board
     family and the build counter at once, so every release gets its own
     self-describing name instead of a fixed ".ws2ch." marker.
     """

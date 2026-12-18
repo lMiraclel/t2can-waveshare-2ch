@@ -7,7 +7,7 @@ cr = (ROOT / 'can_runtime.h').read_text()
 web = (ROOT / 'web_api.h').read_text()
 dash = (ROOT / 'web/dashboard_source_en.html').read_text()
 
-assert '#define FW_VERSION "ws2ch-1.0"' in ino
+assert '#define FW_VERSION "ws2ch-1.1"' in ino
 assert '#include <esp_timer.h>' not in ino
 
 assert 'esp_timer_get_time()' not in cr + vl

@@ -24,7 +24,7 @@ class PackageIdentityContracts(unittest.TestCase):
         found = re.findall(r'^#define FW_VERSION "(?:v)?([^"\n]+)"$', text, re.M)
         self.assertEqual(len(found), 1, "FW_VERSION must be defined exactly once")
         version = found[0]
-        self.assertRegex(version, r"^[a-z0-9]+-\d+\.\d+$", "version is a scheme token such as ws2ch-1.0")
+        self.assertRegex(version, r"^[a-z0-9]+-\d+\.\d+$", "version is a scheme token such as ws2ch-1.1")
         self.assertTrue(text.startswith("// T2CAN Universal " + version))
 
         changelog = (root / "docs" / "guides" / "CHANGELOG.md").read_text()

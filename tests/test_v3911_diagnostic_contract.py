@@ -8,8 +8,8 @@ CORE = (ROOT / "can_core.h").read_text()
 RUNTIME = (ROOT / "can_runtime.h").read_text()
 API = (ROOT / "web_api.h").read_text()
 
-assert INO.startswith("// T2CAN Universal ws2ch-1.0")
-assert '#define FW_VERSION "ws2ch-1.0"' in INO
+assert INO.startswith("// T2CAN Universal ws2ch-1.1")
+assert '#define FW_VERSION "ws2ch-1.1"' in INO
 assert '#include "can_task_diagnostics_pure.h"' in INO
 
 for symbol in (

@@ -63,13 +63,13 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 默认 `--jobs 0` / `-Jobs 0` 会让 Arduino CLI 自动使用检测到的 CPU 核心数；可传入 `4` 等正整数限制并行编译任务数。
 
 产物在 `Final-Build/`，命名 `<sketch>.<FW_VERSION>.<lang>.{OTA,FULLFLASH.merged}.bin`，
-当前即 `T2CAN-Universal-v3.30.3.ws2ch-1.0.<lang>.…`。
+当前即 `T2CAN-Universal-v3.30.3.ws2ch-1.1.<lang>.…`。
 
 ## 版本号只有一个真相源
 
 ```c
 // T2CAN-Universal-v3.30.3.ino
-#define FW_VERSION "ws2ch-1.0"
+#define FW_VERSION "ws2ch-1.1"
 ```
 
 改版本只改这一行，前导 `v` 可写可不写（解析正则 `"(?:v)?…"`）。版本串本身是
@@ -77,7 +77,7 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 
 | 读取方 | 自动得到 |
 |---|---|
-| `tools/release.py` | `VERSION`、Release tag（= `FW_VERSION`）、产物名 `T2CAN-Universal-v3.30.3.ws2ch-1.0.<lang>.{OTA,FULLFLASH.merged}.bin`、链接后镜像的版本串校验 |
+| `tools/release.py` | `VERSION`、Release tag（= `FW_VERSION`）、产物名 `T2CAN-Universal-v3.30.3.ws2ch-1.1.<lang>.{OTA,FULLFLASH.merged}.bin`、链接后镜像的版本串校验 |
 | `tools/sync_installer.py` | `docs/manifest-*.json` 的 `version`，以及指向 `…/releases/download/<tag>/<产物名>` 的刷机地址 |
 | `docs/firmware-flashing.html` | 页面加载时读 `manifest-zh.json`，不再手写 |
 
@@ -103,7 +103,7 @@ manifest 是否指向 Release 且 `docs/bin` 没被重新纳入 git、两个控�
 
 ## 发布清单
 
-1. 把 `Final-Build/` 里 4 个 bin 传到 GitHub Release，tag 用 `#define FW_VERSION` 的原值（当前 `ws2ch-1.0`）；
+1. 把 `Final-Build/` 里 4 个 bin 传到 GitHub Release，tag 用 `#define FW_VERSION` 的原值（当前 `ws2ch-1.1`）；
 2. `docs/` 作为 Pages 发布目录，只含页面 + 两个 manifest，镜像不在其中；
 3. GitHub Pages 指向 `docs/`；
 4. `docs/manifest-*.json` 由脚本写，不要手工改（见下节）。

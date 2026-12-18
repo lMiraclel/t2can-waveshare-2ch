@@ -9,7 +9,7 @@ web = (ROOT / 'web_api.h').read_text()
 dash = (ROOT / 'web/dashboard_source_en.html').read_text()
 fixed = (ROOT / 'r79_fixed_policy_pure.h').read_text()
 
-assert '#define FW_VERSION "ws2ch-1.0"' in ino
+assert '#define FW_VERSION "ws2ch-1.1"' in ino
 assert 'R79_FIXED_FAST_WAIT_MS_PURE = 2u' in fixed
 assert 'R79_FIXED_QUIET_DELAY_MS_PURE = 150u' in fixed
 assert 'D9_MUX1_2MS_WAIT' in web

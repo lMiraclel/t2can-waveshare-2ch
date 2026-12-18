@@ -55,7 +55,7 @@
 
 ## 版本与产物
 
-版本号只有一个来源 —— sketch 里的 `#define FW_VERSION "ws2ch-1.0"`。改这一行，tag、产物名、页面显示全跟着走。
+版本号只有一个来源 —— sketch 里的 `#define FW_VERSION "ws2ch-1.1"`。改这一行，tag、产物名、页面显示全跟着走。
 
 产物命名 `<sketch>.<版本>.<语言>.{OTA,FULLFLASH.merged}.bin`，4 个文件传到对应 tag 的 GitHub Release；仓库不存镜像，网页刷机读 `docs/manifest-*.json` 里的 Release 地址。
 

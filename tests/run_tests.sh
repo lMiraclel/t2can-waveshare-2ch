@@ -11,7 +11,8 @@
 #   ./tests/run_tests.sh --py --cpp      # py + cpp
 #   ./tests/run_tests.sh --cpp -k mode_h # 只跑 cpp 里名字含 mode_h 的
 #   ./tests/run_tests.sh -j 8 -q         # 8 路并行、少打印
-#
+#   ./tests/run_tests.sh --py --cpp -k r79 -q    # 只跑名字含 r79 的，安静模式
+
 # 退出码：0 全过；1 有失败；2 参数错误。
 set -uo pipefail
 cd "$(dirname "$0")/.." || exit 2
