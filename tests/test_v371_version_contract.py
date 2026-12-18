@@ -7,8 +7,8 @@ CHANGELOG = (ROOT / "docs/guides/FIRMWARE_CHANGELOG.md").read_text(encoding="utf
 VALIDATION = (ROOT / "docs/guides/FIRMWARE_VALIDATION.md").read_text(encoding="utf-8")
 
 
-assert '#define FW_VERSION "v3.28.3"' in INO
-assert INO.startswith("// T2CAN Universal v3.28.3")
+assert '#define FW_VERSION "ws2ch-1.0"' in INO
+assert INO.startswith("// T2CAN Universal ws2ch-1.0")
 assert CHANGELOG.startswith("# T2CAN Universal v3.28.3\n")
 assert VALIDATION.startswith("# T2CAN Universal v3.28.3 — Validation\n")
 

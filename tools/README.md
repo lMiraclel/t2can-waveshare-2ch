@@ -5,17 +5,36 @@
 | 我想做 | 命令 |
 |---|---|
 | **发布 demo 页面**（重建 `docs/dashboard-demo-zh/en.html`） | `python3 tools/build_site.py` |
-| **编译中英文固件**、打包、同步刷机镜像 | `python3 tools/release.py` |
+| **编译中英文固件**、打包、更新刷机地址 | `python3 tools/release.py` |
 | 改完东西先体检 | `python3 tools/check.py` |
 
-`release.py` 跑完会自动把镜像同步进 `docs/bin` 并更新 `docs/manifest-*.json`，
+`release.py` 跑完会自动更新 `docs/manifest-*.json`，把刷机地址指向
+`https://github.com/lMiraclel/t2can-waveshare-2ch/releases/download/<tag>/<产物名>`，
 **不需要**再单独跑 `sync_installer.py`。
+
+镜像本身不进 git：把 `Final-Build/` 里那 4 个文件传到对应 tag 的 Release 即可，
+Pages 只托管两个几百字节的 manifest。`docs/bin/` 只在本地离线调试时才用
+（`sync_installer.py --local`），已在 `.gitignore` 里。
+
+两个入口（`release.py` 和 `Compile-T2CAN-Variants.ps1`）的产物落在同一个 `Final-Build/`，
+文件名一致，命名跟着根目录那个 `.ino` 走：
+
+| 文件 | 烧写偏移 | 大小 |
+|---|---|---|
+| `Final-Build/<ino>.<版本>.<en\|zh>.OTA.bin` | 0x10000 | ≈1.7 MB（网页 OTA / Upload） |
+| `Final-Build/<ino>.<版本>.<en\|zh>.FULLFLASH.merged.bin` | 0x0 | 16 MiB（整片，0xFF 补齐） |
+
+`FULLFLASH` 不是脚本自己拼的：arduino-cli 按 esp32 core 的 recipe 生成
+`*.ino.merged.bin`（bootloader 0x0 / 分区表 0x8000 / boot_app0 0xe000 / app 0x10000，
+`--pad-to-size` 补到 16 MiB），两个入口都只是把它拷出来改名。
 
 ## 进阶
 
 | 我想做 | 命令 |
 |---|---|
-| 已有编译好的 bin，只更新刷机页 | `python3 tools/sync_installer.py --source <factory.bin> --lang zh` |
+| 已有编译好的整片镜像，本地离线调试刷机页 | `python3 tools/sync_installer.py --local --source zh=<xxx.FULLFLASH.merged.bin>` |
+| 从别的目录取镜像（配合 `--local`） | `python3 tools/sync_installer.py --local --bin-dir <dir>` |
+| 指向别的 tag（默认 = `FW_VERSION`） | `python3 tools/sync_installer.py --tag <tag>` |
 | 只看版本号、tag 和产物名，不编译 | `python3 tools/release.py --check` |
 | 单独重建内嵌控制台 header | `python3 tools/_internal/build_dashboard.py --source web/dashboard_source_zh.html --output index_html.h` |
 
@@ -37,9 +56,9 @@
 ```
 tools/
   build_site.py            ① 发布 demo 页面
-  release.py               ② 编译 + 打包 + 同步
-  check.py                 ③ 体检（版本 / 镜像 / 体积）
-  sync_installer.py        进阶：更新刷机镜像
+  release.py               ② 编译 + 打包 + 写 manifest
+  check.py                 ③ 体检（版本 / manifest / 体积）
+  sync_installer.py        进阶：刷机地址（--local 供离线调试）
   _internal/
     build_dashboard.py     生成 index_html.h
     build_demo_preview.py  生成 docs/dashboard-demo-*.html

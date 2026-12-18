@@ -6,7 +6,7 @@ web = (ROOT/'web_api.h').read_text()
 dash = (ROOT/'web/dashboard_source_en.html').read_text()
 variant = (ROOT/'nag_mode_h_variant_pure.h').read_text()
 
-assert '#define FW_VERSION "v3.28.3"' in ino
+assert '#define FW_VERSION "ws2ch-1.0"' in ino
 assert 'H_STOP_HARD_PAUSE' in variant and 'H_STOP_STOCK_CARRIER' in variant
 assert 'c.modeHStopBehavior = nagModeHDefaultStopBehaviorPure();' in core
 assert 'const uint8_t storedStopDefault = nagCfgVersion < 18u' in core

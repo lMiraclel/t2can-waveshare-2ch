@@ -5,7 +5,7 @@ import unittest
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 API = (ROOT / "web_api.h").read_text()
-INO = (ROOT / "T2CAN-Universal-v3.28.3-LP_YL.ino").read_text()
+INO = (ROOT / "T2CAN-Universal-v3.30.3.ino").read_text()
 
 
 class NvsKeepBleResetContract(unittest.TestCase):

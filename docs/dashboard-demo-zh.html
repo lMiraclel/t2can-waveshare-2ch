@@ -936,7 +936,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 (()=>{
   // Filled in by tools/_internal/build_demo_preview.py from the sketch's FW_VERSION,
   // so the demo never advertises a version the firmware no longer has.
-  const demoFw='v3.30.3-ws2can.0';
+  const demoFw='ws2ch-1.0';
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
   const model=[1,2,3,4,5,6].includes(requestedModel)?requestedModel:6;
@@ -1664,9 +1664,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card"><div class="listrow"><div><div class="listkey">固件版本：</div><strong id="sysFw">—</strong></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">适用硬件：</div><span>Waveshare ESP32-S3-CAN-2CH / -2CH-U</span></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">源代码：</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">固件下载：</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">上游项目：</div><a href="https://github.com/06066060606060/t2can-universal-unlock" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/06066060606060/t2can-universal-unlock</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">上游 Discord：</div><a href="https://discord.gg/u8AvvVbJSm" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://discord.gg/u8AvvVbJSm</a></div></div></section></div></section>
+<div class="listrow"><div style="min-width:0"><div class="listkey">固件下载：</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest</a></div></div></section></div></section>
 <section class="panel" id="panelOta"><div class="panelin"><div class="paneltop"><button aria-label="返回" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">设置</div></div><div class="panelHero">固件更新</div><div class="panelSub">选择与本设备硬件及语言版本匹配的 .bin 固件文件。更新期间 CAN 功能会停止；成功后设备将自动重启。请勿断电。</div>
 <section class="card"><div class="ota"><div class="otaFileRow"><input accept=".bin,application/octet-stream" aria-label="固件 .bin 文件" class="otaFileInput" id="otaFile" tabindex="-1" type="file"/><button aria-controls="otaFile" class="otaFileButton" id="otaChooseFile" type="button">选择 .bin 文件</button><span aria-live="polite" class="otaFileName" id="otaFileName">未选择文件</span></div><button class="btn primary full" id="otaUpload">上传并刷写</button><div class="progress" id="otaProgress"><i id="otaBar"></i></div><div class="otaMsg" id="otaMsg">请选择要上传的固件文件。</div><div class="otaMsg">最新固件：<a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a></div></div></section>
 </div></section>

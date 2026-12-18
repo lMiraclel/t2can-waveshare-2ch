@@ -1,7 +1,7 @@
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-INO = (ROOT / "T2CAN-Universal-v3.28.3-LP_YL.ino").read_text()
+INO = (ROOT / "T2CAN-Universal-v3.30.3.ino").read_text()
 CORE = (ROOT / "can_core.h").read_text()
 RUNTIME = (ROOT / "can_runtime.h").read_text()
 LOGIC = (ROOT / "vehicle_logic.h").read_text()

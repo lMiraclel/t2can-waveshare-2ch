@@ -6,7 +6,8 @@ Collects the checks that used to live inside individual build scripts:
   1. the sketch's FW_VERSION is the version the site hands out
      (docs/manifest-*.json, and the flashing page still reads it instead of
      hard-coding a number)
-  2. docs/bin ships a legal full-flash image (delegated to sync_installer --check)
+  2. docs/manifest-*.json point at Release assets, and no image crept back into
+     docs/bin (the 16 MiB files must stay out of git)
   3. both embedded dashboards still fit the 100 KB gzip budget
 
 Exit code 0 only when every check passes, so CI can call it directly.
@@ -42,7 +43,7 @@ def check_version(release) -> list[str]:
     sketch = next(ROOT.glob("*.ino"))
     first_line = sketch.read_text(encoding="utf-8").splitlines()[0]
     if version not in first_line:
-        problems.append(f"{sketch.name}: first line {first_line!r} does not mention v{version}")
+        problems.append(f"{sketch.name}: first line {first_line!r} does not mention {version}")
 
     for name in ("manifest-zh.json", "manifest-en.json"):
         path = DOCS / name
@@ -64,15 +65,26 @@ def check_version(release) -> list[str]:
     return problems
 
 
-def check_images() -> list[str]:
+def check_installer_manifests() -> list[str]:
+    problems: list[str] = []
     proc = subprocess.run(
         [sys.executable, str(TOOLS / "sync_installer.py"), "--check"],
         cwd=ROOT, capture_output=True, text=True,
     )
-    if proc.returncode == 0:
-        return []
-    lines = (proc.stderr or proc.stdout).strip().splitlines()
-    return [f"installer images: {line}" for line in lines] or ["installer images: check failed"]
+    if proc.returncode != 0:
+        lines = (proc.stderr or proc.stdout).strip().splitlines()
+        problems += [f"installer manifests: {line}" for line in lines] or ["installer manifests: check failed"]
+
+    tracked = subprocess.run(
+        ["git", "ls-files", "docs/bin"], cwd=ROOT, capture_output=True, text=True,
+    )
+    if tracked.returncode == 0 and tracked.stdout.strip():
+        names = ", ".join(tracked.stdout.split())
+        problems.append(
+            f"docs/bin is tracked again ({names}); images belong on the Release, "
+            "see `git rm --cached`"
+        )
+    return problems
 
 
 def _has_zopfli() -> bool:
@@ -119,8 +131,8 @@ def check_dashboard_budget() -> tuple[list[str], bool]:
 def main() -> int:
     release = load_release()
     checks = [
-        (f"版本一致性 (v{release.VERSION})", lambda: check_version(release)),
-        ("刷机镜像 docs/bin", check_images),
+        (f"版本一致性 ({release.VERSION})", lambda: check_version(release)),
+        ("刷机 manifest 指向 Release", check_installer_manifests),
         ("控制台 gzip 体积", check_dashboard_budget),
     ]
     failed = skipped = 0

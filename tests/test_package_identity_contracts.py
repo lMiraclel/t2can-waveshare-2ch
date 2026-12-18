@@ -10,23 +10,25 @@ from contract_test_support import run_contract_cases
 class PackageIdentityContracts(unittest.TestCase):
 
     def test_package_version_identity(self):
-        """One owner for directory, sketch, firmware and documentation identity."""
+        """One owner for sketch, firmware version and the published changelog."""
         import re
         from pathlib import Path
 
-        package = Path(__file__).resolve().parents[1]
-        match = re.fullmatch(r"T2CAN-Universal-(v(?:0|[1-9][0-9]*)(?:\.(?:0|[1-9][0-9]*)){2,3})-LP_YL", package.name)
-        self.assertIsNotNone(match, "Package name must contain a numeric release/build version")
-        self.assertTrue(package.is_dir())
-        version = match.group(1)
-        sketch = package / (package.name + ".ino")
-        self.assertEqual(list(package.glob("*.ino")), [sketch], "Exactly one correctly named sketch is required")
-        self.assertTrue(sketch.is_file())
+        root = Path(__file__).resolve().parents[1]
+        sketches = list(root.glob("*.ino"))
+        self.assertEqual(len(sketches), 1, "Exactly one root sketch is required")
+        sketch = sketches[0]
+        self.assertRegex(sketch.stem, r"^T2CAN-Universal-v\d")
+
         text = sketch.read_text()
-        self.assertEqual(re.findall(r'^#define FW_VERSION "([^"\n]+)"$', text, re.M), [version])
+        found = re.findall(r'^#define FW_VERSION "(?:v)?([^"\n]+)"$', text, re.M)
+        self.assertEqual(len(found), 1, "FW_VERSION must be defined exactly once")
+        version = found[0]
+        self.assertRegex(version, r"^[a-z0-9]+-\d+\.\d+$", "version is a scheme token such as ws2ch-1.0")
         self.assertTrue(text.startswith("// T2CAN Universal " + version))
-        self.assertTrue((package / "CHANGELOG.md").read_text().startswith("# T2CAN Universal " + version + "\n"))
-        self.assertTrue((package / "VALIDATION.md").read_text().startswith("# T2CAN Universal " + version + " — Validation\n"))
+
+        changelog = (root / "docs" / "guides" / "CHANGELOG.md").read_text()
+        self.assertIn("## " + version, changelog, "newest changelog section must name this release")
 
     def test_compile(self):
         """Retained from test_compile_contract.py."""

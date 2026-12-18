@@ -62,21 +62,23 @@ powershell -File Compile-T2CAN-Variants.ps1 -ArduinoCli <arduino-cli.exe> -Pytho
 
 默认 `--jobs 0` / `-Jobs 0` 会让 Arduino CLI 自动使用检测到的 CPU 核心数；可传入 `4` 等正整数限制并行编译任务数。
 
-产物在 `Final-Build/`，命名 `*.ws2ch.OTA.bin` / `*.ws2ch.FULLFLASH.merged.bin`。
+产物在 `Final-Build/`，命名 `<sketch>.<FW_VERSION>.<lang>.{OTA,FULLFLASH.merged}.bin`，
+当前即 `T2CAN-Universal-v3.30.3.ws2ch-1.0.<lang>.…`。
 
 ## 版本号只有一个真相源
 
 ```c
-// T2CAN-Universal-v3.30.3-LP_YL.ino
-#define FW_VERSION "v3.30.3-ws2can.0"
+// T2CAN-Universal-v3.30.3.ino
+#define FW_VERSION "ws2ch-1.0"
 ```
 
-改版本只改这一行，**必须带前导 `v`**（同步脚本用 `"v…"` 取版本）。下游全部自动跟：
+改版本只改这一行，前导 `v` 可写可不写（解析正则 `"(?:v)?…"`）。版本串本身是
+“板卡代号-序号”形式，不再强制 semver。下游全部自动跟：
 
 | 读取方 | 自动得到 |
 |---|---|
-| `tools/release.py` | `VERSION`、tag、产物名 `T2CAN-ws2ch-v<版本>-{zh,en}.{app,factory}.bin`、链接后镜像的版本串校验 |
-| `tools/sync_installer.py` | `docs/manifest-zh.json` / `manifest-en.json` 的 `version` |
+| `tools/release.py` | `VERSION`、Release tag（= `FW_VERSION`）、产物名 `T2CAN-Universal-v3.30.3.ws2ch-1.0.<lang>.{OTA,FULLFLASH.merged}.bin`、链接后镜像的版本串校验 |
+| `tools/sync_installer.py` | `docs/manifest-*.json` 的 `version`，以及指向 `…/releases/download/<tag>/<产物名>` 的刷机地址 |
 | `docs/firmware-flashing.html` | 页面加载时读 `manifest-zh.json`，不再手写 |
 
 发新版本：
@@ -93,49 +95,47 @@ python tools/check.py
 ```
 
 依次检查三件事：版本一致性（`FW_VERSION` ↔ `docs/manifest-*.json` ↔ 刷机页仍从 manifest 读）、
-`docs/bin` 镜像合法性、两个控制台 header 是否仍在 100 KB gzip 预算内。全过才返回 0，
-`build_site.py` 和 CI 都可以直接调。
+manifest 是否指向 Release 且 `docs/bin` 没被重新纳入 git、两个控制台 header 是否仍在 100 KB gzip 预算内。
+全过才返回 0，`build_site.py` 和 CI 都可以直接调。
 
 没装 `zopfli` 时体积检查会降级为 `skip` 并说明原因（zlib 压得更大，不能怪页面），
 按提示 `pip install -r tools/requirements-dashboard.txt` 后可完整校验。
 
 ## 发布清单
 
-1. `dist/` 四个 bin + `manifest.json` 上传到 GitHub Release（tag `v3.30.3-ws2can.0`）；`dist/` 本身不入库；
-2. `gh-pages` 分支放 `docs/` 的内容（`docs/` 作为 Pages 发布目录；刷写器在站点根路径 `/`，manifest 中固件路径相对 `bin/`）；
-3. GitHub Pages 指向 `gh-pages` 根；
-4. 刷机镜像由脚本同步，不要手工拷贝（见下节）。
+1. 把 `Final-Build/` 里 4 个 bin 传到 GitHub Release，tag 用 `#define FW_VERSION` 的原值（当前 `ws2ch-1.0`）；
+2. `docs/` 作为 Pages 发布目录，只含页面 + 两个 manifest，镜像不在其中；
+3. GitHub Pages 指向 `docs/`；
+4. `docs/manifest-*.json` 由脚本写，不要手工改（见下节）。
 
-## 刷机镜像：docs/bin 是怎么来的
+## 刷机镜像：manifest 指向 Release 资产
 
 `docs/firmware-flashing.html` 里的 `<esp-web-install-button manifest="manifest-zh.json">`
-让浏览器去读 `docs/manifest-zh.json`，其中 `parts[].path = "bin/factory-zh.bin"`、
-`offset = 0`。浏览器以 manifest 的 URL 为基准解析相对路径，所以网页刷写用的是
-`docs/bin/factory-zh.bin`，**不是** `dist/` 下的文件——Pages 只发布 `docs/`，页面拿不到 `../dist`。
-
-这条链路由脚本维护：
+让浏览器去读 `docs/manifest-zh.json`，其中
+`parts[].path = "https://github.com/lMiraclel/t2can-waveshare-2ch/releases/download/<tag>/<产物名>"`、
+`offset = 0`。ESP Web Tools 允许 `path` 是绝对 URL，所以 16 MiB 镜像留在 Release，
+`docs/` 里只有一个几百字节的 manifest，git 不会因为镜像越滚越大。
 
 ```bash
-python3 tools/sync_installer.py --check                        # 只校验，不一致时退出码 1
-python3 tools/sync_installer.py                                # dist/ -> docs/
-python3 tools/sync_installer.py --source <整片镜像> --lang zh    # 发布任意本地构建
+python3 tools/sync_installer.py              # 按 FW_VERSION 写 manifest（指向 Release）
+python3 tools/sync_installer.py --check      # 只校验，不一致时退出码 1
+python3 tools/sync_installer.py --tag <tag>  # 指向别的 tag
+python3 tools/sync_installer.py --local      # 离线调试：拷进 docs/bin，用相对路径
 ```
 
-- `tools/release.py` 写完 `dist/` 后会自动调用它；
-- `dist/` 不进版本库（见 `.gitignore`），只作本地构建目录和 Release 附件来源；网页刷机用的
-  镜像始终是 `docs/bin/`，仓库里只保留这一份；
-- 自己编完就想刷，用 `--source` 直接把 `Final-Build/*.FULLFLASH.merged.bin` 发到 `docs/bin`，
-  不需要 `dist/` 存在；
-- 脚本会拒绝 OTA/app 镜像（`0x8000` 处没有分区表魔数），避免 `offset 0` 写坏 bootloader；
+- `tools/release.py` 打完包会自动调用它；
+- 资产名形如 `<sketch>.<FW_VERSION>.<lang>.FULLFLASH.merged.bin`，版本在名字里，每个 tag 天然唯一；
+- `docs/bin/` 只在 `--local` 时出现，已加入 `.gitignore`，不要提交；
+- `--local` 会拒绝 OTA/app 镜像（`0x8000` 处没有分区表魔数），避免 `offset 0` 写坏 bootloader；
 - `tools/build_site.py` 开头会跑 `--check`，打包前兜底。
 
-版本号字符串相同不等于文件相同：`docs/bin` 里留着上一次的拷贝时，页面仍显示同一个版本，
-刷进去的却是旧构建。`--check` 比的是 SHA-256，不是页面上的版本号。
+跨域：镜像从 `github.com` 302 到 `objects.githubusercontent.com`，浏览器要能读响应体才能刷写。
+首次上线打开刷机页看控制台，出现 CORS 报错就把同一份镜像再挂到 jsDelivr 或对象存储，改 manifest 一行即可。
 
 ## 发布前的硬性检查
 
 - [ ] 两个变体都过了 `release.py` 的全部校验；
-- [ ] `python3 tools/sync_installer.py --check` 通过（即 `docs/bin/factory-*.bin` 与 `dist/*.factory.bin` 的 SHA-256 一致）；
+- [ ] `python3 tools/sync_installer.py --check` 通过，且 Release 上确实存在 manifest 指向的那个资产名；
 - [ ] `docs/manifest-*.json` 里的 `offset` 是 `0`（整片镜像）；
 - [ ] `docs/guides/README.zh-CN.md` 里的接线表与 `WIRING_X179.md` 一致；
 - [ ] 明确写出“未在真车验证”。

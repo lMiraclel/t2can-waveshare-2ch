@@ -65,12 +65,12 @@ Party CAN（2/3）不接。
 ### 方式 B：整片镜像线刷
 
 ```
-esptool.py --chip esp32s3 -p <COM口> write_flash 0x0 T2CAN-ws2ch-v3.30.3-ws2can.0-zh.factory.bin
+esptool.py --chip esp32s3 -p <COM口> write_flash 0x0 T2CAN-Universal-v3.30.3.ws2ch-1.0.zh.FULLFLASH.merged.bin
 ```
 
 ### 方式 C：已能上网时 OTA
 
-控制面板 → 设置 → 固件更新，选 `...-zh.app.bin` 上传。只写 app 分区，失败可回滚。
+控制面板 → 设置 → 固件更新，选 `...ws2ch-1.0.zh.OTA.bin` 上传。只写 app 分区，失败可回滚。
 
 ## 四、刷完之后
 

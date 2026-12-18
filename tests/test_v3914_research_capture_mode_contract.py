@@ -8,7 +8,7 @@ CAPTURE = (ROOT / "can_research_capture.h").read_text(encoding="utf-8")
 API = (ROOT / "web_api.h").read_text(encoding="utf-8")
 HTML = (ROOT / "web/dashboard_source_en.html").read_text(encoding="utf-8")
 
-assert '#define FW_VERSION "v3.28.3"' in INO
+assert '#define FW_VERSION "ws2ch-1.0"' in INO
 
 # SNAPSHOT and RAW TRANSITION share one fixed PSRAM allocation. A mode change
 # must not free the working buffers and attempt a larger fragmented allocation.

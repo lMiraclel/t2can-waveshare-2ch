@@ -6,7 +6,8 @@ param(
     [string]$OutputRoot = '',
     [int]$Jobs = 0,
     [switch]$DryRun,
-    [switch]$PrepareOnly
+    [switch]$PrepareOnly,
+    [switch]$AllowZlib
 )
 
 $ErrorActionPreference = 'Stop'
@@ -42,12 +43,24 @@ foreach ($required in @('web/dashboard_source_en.html', 'web/dashboard_source_zh
 if ([string]::IsNullOrWhiteSpace($OutputRoot)) { $OutputRoot = Join-Path $sketch 'build_variants' }
 $output = [System.IO.Path]::GetFullPath($OutputRoot).TrimEnd('\', '/')
 $projectFull = [System.IO.Path]::GetFullPath($sketch).TrimEnd('\', '/')
+# Final-Build is the one artifact directory, shared with tools/release.py, so
+# both entry points emit the same file names in the same place.
 $finalBuild = Join-Path $sketch 'Final-Build'
 if ($projectFull -ieq $output -or $projectFull.StartsWith($output + '\', [System.StringComparison]::OrdinalIgnoreCase) -or
     $output -ieq $finalBuild -or $output.StartsWith($finalBuild + '\', [System.StringComparison]::OrdinalIgnoreCase)) {
     throw 'OutputRoot must not be the project, an ancestor of it, or Final-Build.'
 }
 $pythonExe = (Get-Command $Python -CommandType Application -ErrorAction Stop | Select-Object -First 1).Source
+# The dashboard header is gzip'd with zopfli when importable and with zlib-9
+# otherwise; the two differ by 3-4 KB, which would make this build differ from
+# tools/release.py for no reason. Refuse by default.
+& $pythonExe -c 'import zopfli' 2>$null
+if ($LASTEXITCODE -ne 0 -and !$DryRun) {
+    if (!$AllowZlib) {
+        throw "Python '$pythonExe' cannot 'import zopfli'. Run '$pythonExe -m pip install -r tools/requirements-dashboard.txt' so the image matches tools/release.py, or pass -AllowZlib to accept a zlib-compressed (bigger) image."
+    }
+    Write-Warning 'zopfli missing: the embedded dashboard falls back to zlib-9 and this build will be 3-4 KB larger than a tools/release.py image.'
+}
 if (!$PrepareOnly) {
     $cliCommand = Get-Command $ArduinoCli -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1
     if ($cliCommand) {
@@ -63,15 +76,23 @@ if (!$PrepareOnly) {
 $sketchName = $sketchFiles[0].Name
 $firmwareName = $sketchFiles[0].BaseName
 
+# Artifact names carry FW_VERSION verbatim ("ws2ch-1.0"), exactly like
+# tools/release.py: <sketch>.<version>.<lang>.{OTA,FULLFLASH.merged}.bin.
+# Parsed from the sketch so the version has one source of truth.
+$versionMatch = [regex]::Match((Get-Content -Raw -LiteralPath $sketchFiles[0].FullName),
+    '(?m)^#define\s+FW_VERSION\s+"(?:v)?([^"]+)"')
+if (-not $versionMatch.Success) { throw "FW_VERSION not found in $sketchName" }
+$version = $versionMatch.Groups[1].Value
+
 # Exact menu settings from the ESP32S3 Dev Module screenshot. Unspecified
-# options (CPU, flash mode and PSRAM) retain the installed board defaults.
+# options (CPU and flash mode) retain the installed board defaults.
 $options = 'FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,CDCOnBoot=cdc,DFUOnBoot=default,MSCOnBoot=default,DebugLevel=none,EraseFlash=none,EventsCore=1,LoopCore=1,JTAGAdapter=default,UploadMode=default'
 # Waveshare ESP32-S3-CAN-2CH / -2CH-U: ESP32-S3R8 (16 MB flash + 8 MB octal
-# PSRAM). PSRAM=opi must be explicit or the board menu default (quad) breaks.
+# PSRAM). PSRAM=opi must be explicit or the board menu default (quad) breaks
+# the firmware's SPIRAM heap.
 # This build is Waveshare-only; there is no T-2CAN target in this repository.
 $options += ',PSRAM=opi'
 $extraFlags = '-DBOARD_WAVESHARE_S3_CAN_2CH'
-$boardSuffix = '.ws2ch'
 $fqbn = "esp32:esp32:esp32s3:$options"
 $runRoot = Join-Path $output ((Get-Date -Format 'yyyyMMdd-HHmmss') + '-ws2ch-' + [guid]::NewGuid().ToString('N').Substring(0,8))
 $failed = @()
@@ -113,16 +134,16 @@ foreach ($language in @('en', 'zh')) {
     $artifacts = Join-Path $destination 'firmware'
     $log = Join-Path $destination 'compile.log'
     $compileSketch = Join-Path (Join-Path $destination 'work') $firmwareName
-    $suffix = if ($language -eq 'en') { '.en' } else { '.zh' }
-    $releaseName = "$firmwareName$boardSuffix$suffix"
+    $otaName = "$firmwareName.$version.$language.OTA.bin"
+    $fullName = "$firmwareName.$version.$language.FULLFLASH.merged.bin"
     $cliArgs = @('compile', '--fqbn', $fqbn, '--jobs', [string]$Jobs, '--build-path', $buildPath, '--output-dir', $artifacts)
     if ($extraFlags) {
         $cliArgs += @('--build-property', "compiler.cpp.extra_flags=$extraFlags")
     }
     $cliArgs += $compileSketch
     Write-Host "`n=== $language ==="
-    Write-Host "Final OTA: $(Join-Path $finalBuild "$releaseName.OTA.bin")"
-    Write-Host "Final fullflash: $(Join-Path $finalBuild "$releaseName.FULLFLASH.merged.bin")"
+    Write-Host "OTA (0x10000):        $(Join-Path $finalBuild $otaName)"
+    Write-Host "Full flash (0x0):     $(Join-Path $finalBuild $fullName)"
     if ($DryRun) {
         Write-Host 'Plan: isolated sketch copy, regenerate index_html.h for this language, then compile.'
         Write-Host ('Command: "{0}" {1}' -f $cli, (($cliArgs | ForEach-Object { '"' + $_ + '"' }) -join ' '))
@@ -141,21 +162,28 @@ foreach ($language in @('en', 'zh')) {
             $result = $LASTEXITCODE
         } finally { $ErrorActionPreference = $previousPreference }
         if ($result -ne 0) { throw "Compiler exit $result. Log: $log" }
+        # Both images come straight from the compiler output: the app bin, and the
+        # esp32 core's own 16 MiB merge (bootloader 0x0 / partitions 0x8000 /
+        # boot_app0 0xe000 / app 0x10000, padded to the whole flash).
         $publishFiles = @(
-            @{ Source = "$sketchName.bin"; Target = "$releaseName.OTA.bin" },
-            @{ Source = "$sketchName.merged.bin"; Target = "$releaseName.FULLFLASH.merged.bin" }
+            @{ Source = "$sketchName.bin"; Target = $otaName; Bytes = 0 },
+            @{ Source = "$sketchName.merged.bin"; Target = $fullName; Bytes = 16MB }
         )
         foreach ($file in $publishFiles) {
             $original = Join-Path $artifacts $file.Source
             if (!(Test-Path -LiteralPath $original -PathType Leaf) -or (Get-Item -LiteralPath $original).Length -eq 0) {
                 throw "Missing or empty compiler output: $original"
             }
+            if ($file.Bytes -gt 0 -and (Get-Item -LiteralPath $original).Length -ne $file.Bytes) {
+                throw "$original is $((Get-Item -LiteralPath $original).Length) bytes, expected $($file.Bytes) (full 16 MiB image)."
+            }
         }
         New-Item -ItemType Directory -Path $finalBuild -Force | Out-Null
         foreach ($file in $publishFiles) {
             Copy-Item -LiteralPath (Join-Path $artifacts $file.Source) -Destination (Join-Path $finalBuild $file.Target) -Force
         }
-        Write-Host "SUCCESS: $language. OTA and fullflash copied to $finalBuild" -ForegroundColor Green
+        Write-Host "SUCCESS: $language. OTA and fullflash written to $finalBuild" -ForegroundColor Green
+        Write-Host "         note: Final-Build/manifest.json is written by tools/release.py only; this run did not touch it."
     } catch {
         $failed += $language
         Write-Host "FAILED: $language. $_" -ForegroundColor Red

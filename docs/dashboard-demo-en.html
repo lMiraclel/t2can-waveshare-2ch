@@ -915,7 +915,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 (()=>{
   // Filled in by tools/_internal/build_demo_preview.py from the sketch's FW_VERSION,
   // so the demo never advertises a version the firmware no longer has.
-  const demoFw='v3.30.3-ws2can.0';
+  const demoFw='ws2ch-1.0';
   const send=value=>Promise.resolve(new Response(JSON.stringify(value),{status:200,headers:{'Content-Type':'application/json'}}));
   const query=new URLSearchParams(location.search),requestedModel=Number(query.get('previewModel'));
   const model=[1,2,3,4,5,6].includes(requestedModel)?requestedModel:6;
@@ -1643,9 +1643,7 @@ html[data-theme="dark"] #t2PreviewControls :is(.previewApChoices,.previewModelCh
 <section class="card"><div class="listrow"><div><div class="listkey">Firmware Version:</div><strong id="sysFw">—</strong></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">Hardware:</div><span>Waveshare ESP32-S3-CAN-2CH / -2CH-U</span></div></div>
 <div class="listrow"><div style="min-width:0"><div class="listkey">Source Code:</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">Firmware Downloads:</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">Upstream Project:</div><a href="https://github.com/06066060606060/t2can-universal-unlock" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/06066060606060/t2can-universal-unlock</a></div></div>
-<div class="listrow"><div style="min-width:0"><div class="listkey">Upstream Discord:</div><a href="https://discord.gg/u8AvvVbJSm" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://discord.gg/u8AvvVbJSm</a></div></div></section></div></section>
+<div class="listrow"><div style="min-width:0"><div class="listkey">Firmware Downloads:</div><a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer" style="overflow-wrap:anywhere">https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest</a></div></div></section></div></section>
 <section class="panel" id="panelOta"><div class="panelin"><div class="paneltop"><button aria-label="Back" class="backbtn"><svg aria-hidden="true" class="backIcon" viewbox="0 0 24 24"><path d="M15 18l-6-6 6-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2"></path></svg></button><div class="paneltitle">Settings</div></div><div class="panelHero">Firmware Update</div><div class="panelSub">Choose the .bin that matches this board and language. CAN functions stop while updating; the device restarts automatically after a successful flash. Do not cut power.</div>
 <section class="card"><div class="ota"><div class="otaFileRow"><input accept=".bin,application/octet-stream" aria-label="Firmware .bin file" class="otaFileInput" id="otaFile" tabindex="-1" type="file"/><button aria-controls="otaFile" class="otaFileButton" id="otaChooseFile" type="button">Choose .bin file</button><span aria-live="polite" class="otaFileName" id="otaFileName">No file selected</span></div><button class="btn primary full" id="otaUpload">Upload &amp; Flash</button><div class="progress" id="otaProgress"><i id="otaBar"></i></div><div class="otaMsg" id="otaMsg">Choose a firmware file to upload.</div><div class="otaMsg">Latest firmware: <a href="https://github.com/lMiraclel/t2can-waveshare-2ch/releases/latest" target="_blank" rel="noopener noreferrer">GitHub Releases</a></div></div></section>
 </div></section>

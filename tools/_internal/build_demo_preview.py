@@ -13,7 +13,7 @@ ROOT = Path(__file__).resolve().parents[2]
 def read_fw_version() -> str:
     """Sketch FW_VERSION is the single source of truth for the version string."""
     sketch = next(ROOT.glob("*.ino"))
-    m = re.search(r'^#define\s+FW_VERSION\s+"v([^"\n]+)"', sketch.read_text(encoding="utf-8"), re.M)
+    m = re.search(r'^#define\s+FW_VERSION\s+"(?:v)?([^"\n]+)"', sketch.read_text(encoding="utf-8"), re.M)
     if not m:
         raise SystemExit(f"FW_VERSION not found in {sketch.name}")
     return m.group(1)
@@ -43,7 +43,7 @@ def main() -> None:
     shim_path = ROOT / "assets" / "js" / "demo_api_snippet.js"
     mock = (shim_path if shim_path.is_file()
             else ROOT / "assets" / "js" / "v38_preview_mock.js").read_text(encoding="utf-8")
-    mock = mock.replace("__FW_VERSION__", "v" + read_fw_version())
+    mock = mock.replace("__FW_VERSION__", read_fw_version())
     controls_css = (ROOT / "assets" / "css" / "v38_preview_controls.css").read_text(encoding="utf-8")
     controls_filename = "v38_preview_controls_zh.html" if args.lang == "zh" else "v38_preview_controls.html"
     controls_html = (ROOT / "assets" / "html" / controls_filename).read_text(encoding="utf-8")

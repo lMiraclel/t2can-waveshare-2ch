@@ -1,22 +1,28 @@
 #!/usr/bin/env python3
-"""Build the Waveshare-only release: EN + ZH app images, factory images, manifest.
+"""Build the Waveshare-only release: EN + ZH OTA and full-flash images, manifest.
 
 Everything is reproducible from the checked-in sources:
   1. rebuild index_html.h for EN and ZH from web/en and web/zh sources
-  2. compile both variants with arduino-cli for the Waveshare 2CH FQBN
-  3. merge bootloader + partitions + boot_app0 + app into a single 16 MB image
-  4. write SHA-256 for every artifact
+  2. compile both variants with arduino-cli for the Waveshare 2CH FQBN, using
+     --build-path so the esp32 core's own *.ino.merged.bin lands next to the app
+  3. copy the app as *.OTA.bin and the core's 16 MiB merged image as
+     *.FULLFLASH.merged.bin into Final-Build/ (same names the Windows script emits)
+  4. write SHA-256 for every artifact, then point docs/manifest-*.json at the
+     Release URLs of those files (the images themselves stay out of git)
 
-No step here touches the vehicle; the output is only verified for size,
-segment integrity (esptool image-info) and the presence of the Waveshare pin
-map / Wi-Fi STA symbols in the linked ELF map.
+The 16 MiB full image is not built here: the core's merge recipe
+(platform.txt `recipe.hooks.objcopy.postobjcopy.3`) already produces it with
+bootloader 0x0 / partitions 0x8000 / boot_app0 0xe000 / app 0x10000, padded to
+the whole flash. This script only copies and verifies it.
+
+No step here touches the vehicle; the output is verified for size, the
+0xE9 / 0xAA50 image headers and the presence of the Waveshare pin map / Wi-Fi
+STA symbols in the linked ELF map.
 """
 from __future__ import annotations
-
 import argparse
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -25,65 +31,52 @@ import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BUILD = ROOT / "tools" / "_internal" / "build_dashboard.py"
+TOOLS = ROOT / "tools"
+BUILD = TOOLS / "_internal" / "build_dashboard.py"
+OUT_DIR = ROOT / "Final-Build"
+
+SKETCHES = list(ROOT.glob("*.ino"))
+if len(SKETCHES) != 1:
+    raise SystemExit(f"expected exactly one .ino in {ROOT}, found {len(SKETCHES)}")
+SKETCH = SKETCHES[0]
+STEM = SKETCH.stem
+FLASH_BYTES = 16 * 1024 * 1024
+APP_OFFSET = "0x10000"
 
 
 def read_fw_version() -> str:
-    """Return the sketch's FW_VERSION without the leading "v".
+    """Return the sketch's FW_VERSION verbatim, minus an optional leading "v".
 
-    The sketch is the single source of truth: artifact names, the release tag,
-    dist/manifest.json and the linked-image string proof all derive from here.
+    The sketch is the single source of truth: the release tag,
+    Final-Build/manifest.json and the linked-image string proof all derive here.
+    The value is a scheme token, not a bare semver: "ws2ch-1.0" names the board
+    family and its own release counter, so the tag is the same string as-is.
     """
-    sketch = list(ROOT.glob("*.ino"))
-    if len(sketch) != 1:
-        raise SystemExit(f"expected exactly one .ino in {ROOT}, found {len(sketch)}")
-    match = re.search(r'^#define FW_VERSION "v([^"\n]+)"$', sketch[0].read_text(encoding="utf-8"), re.M)
+    match = re.search(r'^#define FW_VERSION "(?:v)?([^"\n]+)"$', SKETCH.read_text(encoding="utf-8"), re.M)
     if not match:
-        raise SystemExit(f'no #define FW_VERSION "v..." in {sketch[0].name}')
+        raise SystemExit(f'no #define FW_VERSION "..." in {SKETCH.name}')
     return match.group(1)
 
 
 VERSION = read_fw_version()
-RELEASE_TAG = f"v{VERSION}"
+RELEASE_TAG = VERSION
+# Must stay identical, token for token, to $options in Compile-T2CAN-Variants.ps1:
+# PSRAM=opi is not an optional nicety, it selects the 8 MB octal PSRAM that the
+# Waveshare -2CH-U carries and pulls in -DBOARD_HAS_PSRAM plus the qio_opi libs.
+# Dropping it silently built quad-PSRAM firmware with no usable SPIRAM heap.
 FQBN = ("esp32:esp32:esp32s3:FlashSize=16M,PartitionScheme=app3M_fat9M_16MB,USBMode=hwcdc,"
         "CDCOnBoot=cdc,DFUOnBoot=default,MSCOnBoot=default,DebugLevel=none,EraseFlash=none,"
-        "EventsCore=1,LoopCore=1,JTAGAdapter=default,UploadMode=default")
+        "EventsCore=1,LoopCore=1,JTAGAdapter=default,UploadMode=default,PSRAM=opi")
 
 EXTRA_FLAGS = "-DBOARD_WAVESHARE_S3_CAN_2CH"
-APP_OFFSET = "0x10000"
+
+# Language key of the dashboard source -> artifact suffix.
+LANGS = {"en": "en", "zh-CN": "zh"}
 
 
 def run(cmd: list[str], **kw) -> subprocess.CompletedProcess:
     print("+", " ".join(str(c) for c in cmd))
     return subprocess.run([str(c) for c in cmd], check=True, text=True, **kw)
-
-
-def _arduino_data_dirs() -> list[Path]:
-    """Arduino data directories that may hold installed cores."""
-    dirs = []
-    for env in ("ARDUINO_DIRECTORIES_DATA", "ARDUINO15_HOME"):
-        value = os.environ.get(env)
-        if value:
-            dirs.append(Path(value))
-    home = Path.home()
-    dirs += [
-        home / "Library" / "Arduino15", home / ".arduino15", home / "AppData" / "Local" / "Arduino15",
-        ]
-    return [d for d in dirs if d.is_dir()]
-
-
-def _version_key(name: str) -> tuple[int, ...]:
-    return tuple(int(p) if p.isdigit() else 0 for p in re.split(r"[.\-]", name))
-
-
-def esp32_core_dir() -> Path:
-    """Newest installed esp32 core, searched in every Arduino data directory."""
-    cores = [core for data in _arduino_data_dirs() for core in (data / "packages" / "esp32" / "hardware" / "esp32").glob("*") if
-        core.is_dir()]
-    if not cores:
-        raise SystemExit("no esp32 core found: run `arduino-cli core install esp32:esp32` "
-                         "or pass --arduino-cli/--esptool/--boot-app0 explicitly", )
-    return max(cores, key=lambda c: _version_key(c.name))
 
 
 def find_arduino_cli(explicit: str | None) -> Path:
@@ -100,41 +93,6 @@ def find_arduino_cli(explicit: str | None) -> Path:
     raise SystemExit("arduino-cli not found: add it to PATH or pass --arduino-cli <path>")
 
 
-def find_esptool(explicit: str | None) -> list[str]:
-    """Return the command prefix, e.g. ["esptool"] or [python, ".../esptool.py"]."""
-    if explicit:
-        return [str(Path(explicit).resolve())]
-    found = shutil.which("esptool") or shutil.which("esptool.py")
-    if found:
-        return [found]
-    try:
-        bundled = esp32_core_dir() / "tools" / "esptool" / "esptool.py"
-    except SystemExit:
-        bundled = None
-    if bundled is not None and bundled.is_file():
-        return [sys.executable, str(bundled)]
-    # esp32 core 3.x ships esptool as its own package:
-    # packages/esp32/tools/esptool_py/<version>/esptool
-    for data in _arduino_data_dirs():
-        base = data / "packages" / "esp32" / "tools" / "esptool_py"
-        for exe in sorted(base.glob("*/esptool")):
-            if exe.is_file():
-                return [str(exe)]
-        for exe in sorted(base.glob("*/esptool.py")):
-            if exe.is_file():
-                return [sys.executable, str(exe)]
-    raise SystemExit("esptool not found: `pip install esptool` or pass --esptool <path>")
-
-
-def find_boot_app0(explicit: str | None) -> Path:
-    if explicit:
-        return Path(explicit).resolve()
-    candidate = esp32_core_dir() / "tools" / "partitions" / "boot_app0.bin"
-    if candidate.is_file():
-        return candidate
-    raise SystemExit("boot_app0.bin not found: pass --boot-app0 <path to boot_app0.bin>")
-
-
 def dashboard_variants() -> dict[str, Path]:
     """Regenerate index_html.h per language into a temp dir, leave sources alone."""
     out = Path(tempfile.mkdtemp(prefix="t2can-dash-"))
@@ -149,39 +107,29 @@ def dashboard_variants() -> dict[str, Path]:
     return {"en": out / "index_html_en.h", "zh-CN": out / "index_html_zh-CN.h"}
 
 
-def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path, jobs: int = 0) -> Path:
-    """Compile one language variant into its own sketch copy (index_html.h swapped)."""
+def compile_variant(lang: str, header: Path, cli: Path, out_dir: Path, jobs: int = 0) -> tuple[Path, Path]:
+    """Compile one language variant into its own sketch copy (index_html.h swapped).
+
+    Returns (app bin, build dir); the build dir also holds the core's
+    *.ino.merged.bin that becomes the full-flash image.
+    """
     # Arduino CLI requires the sketch directory to be named after the .ino file.
-    ino = next(ROOT.glob("*.ino"))
     lang_root = out_dir / f"lang-{lang}"
     lang_root.mkdir(parents=True, exist_ok=True)
-    stage = lang_root / ino.stem
+    stage = lang_root / STEM
     shutil.copytree(ROOT, stage,
-            ignore=shutil.ignore_patterns(".git", "build*", "Final-Build", "__pycache__", "dist", "node_modules", "*.pyc", ".venv",
-                    "venv", ".idea", ".vscode", "docs", "tests", "assets", ".pytest_cache", ".mypy_cache", ".ruff_cache", ), )
+            ignore=shutil.ignore_patterns(".git", "build*", "Final-Build", "__pycache__", "dist", "node_modules", "*.pyc",
+                    ".venv", "venv", ".idea", ".vscode", "docs", "tests", "assets", ".pytest_cache", ".mypy_cache", ".ruff_cache", ), )
     shutil.copyfile(header, stage / "index_html.h")
     build = out_dir / f"build-{lang}"
     run([
         cli, "compile", "--jobs", str(jobs), "--fqbn", FQBN, "--build-property", f"compiler.cpp.extra_flags={EXTRA_FLAGS}",
-        "--output-dir", build, stage,
+        "--build-path", build, stage,
         ], )
     apps = list(build.glob("*.ino.bin"))
     if len(apps) != 1:
         raise SystemExit(f"{lang}: expected exactly one app .bin, got {apps}")
-    return apps[0]
-
-
-def merge_factory(lang: str, app: Path, esptool: list[str], partitions_dir: Path, boot_app0: Path, dest: Path) -> None:
-    boot = app.parent / app.name.replace(".ino.bin", ".ino.bootloader.bin")
-    parts = app.parent / app.name.replace(".ino.bin", ".ino.partitions.bin")
-    for required in (boot, parts, boot_app0):
-        if not required.is_file():
-            raise SystemExit(f"missing {required}")
-    run([
-        *esptool, "--chip", "esp32s3", "merge-bin", "-o", dest, "--flash-mode", "dio", "--flash-freq", "80m", "--flash-size", "16MB",
-        "0x0", boot, "0x8000", parts, "0xe000", boot_app0, APP_OFFSET, app,
-        ], )
-    run([*esptool, "--chip", "esp32s3", "image-info", dest], stdout=subprocess.DEVNULL)
+    return apps[0], build
 
 
 # Functions that are called from more than one place must exist as real bodies.
@@ -201,7 +149,7 @@ REQUIRED_STRINGS = (
     b"/api/tlssc-replay/status",  # replay diagnostics route
     b"pending-verify",  # OTA rollback state machine
     b"webLoopMaxGapMs",  # web task loop-health diagnostics
-    f"v{VERSION}".encode(),  # this release's version string
+    f"{VERSION}".encode(),  # this release's version string
     )
 
 
@@ -222,6 +170,19 @@ def verify_image(build: Path, app: Path) -> None:
     print(f"  verified {app.name}: {len(blob)} bytes, all feature markers present")
 
 
+def verify_factory(image: Path) -> None:
+    """A full-flash image must cover all 16 MiB and carry both headers."""
+    size = image.stat().st_size
+    if size != FLASH_BYTES:
+        raise SystemExit(f"{image.name}: {size} bytes, expected {FLASH_BYTES} (16 MiB)")
+    head = image.open("rb").read(0x8002)
+    if head[0] != 0xE9:
+        raise SystemExit(f"{image.name}: no 0xE9 ESP image header at 0x0")
+    if head[0x8000:0x8002] != b"\xaa\x50":
+        raise SystemExit(f"{image.name}: no partition table at 0x8000")
+    print(f"  verified {image.name}: {size} bytes, headers at 0x0 and 0x8000")
+
+
 def sha256(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as fh:
@@ -230,13 +191,22 @@ def sha256(path: Path) -> str:
     return h.hexdigest()
 
 
+def artifact_names(suffix: str) -> tuple[str, str]:
+    """(OTA, full flash) file names — identical to Compile-T2CAN-Variants.ps1.
+
+    The second token is FW_VERSION verbatim ("ws2ch-1.0"): it carries the board
+    family and the build counter at once, so every release gets its own
+    self-describing name instead of a fixed ".ws2ch." marker.
+    """
+    return (f"{STEM}.{VERSION}.{suffix}.OTA.bin",
+            f"{STEM}.{VERSION}.{suffix}.FULLFLASH.merged.bin")
+
+
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--arduino-cli", default=None, help="defaults to arduino-cli found on PATH")
-    ap.add_argument("--esptool", default=None, help="defaults to esptool, else the esp32 core's bundled esptool.py")
-    ap.add_argument("--boot-app0", default=None, help="defaults to <esp32 core>/tools/partitions/boot_app0.bin")
     ap.add_argument("--jobs", type=int, default=0, help="parallel compiler jobs; 0 uses all detected CPU cores (default: 0)", )
-    ap.add_argument("--out", default=str(ROOT / "dist"))
+    ap.add_argument("--out", default=str(OUT_DIR), help="artifact directory (default: Final-Build)")
     ap.add_argument("--check", action="store_true", help="validate the version plumbing and print the artifact plan, compile nothing")
     args = ap.parse_args()
     if args.jobs < 0:
@@ -244,19 +214,18 @@ def main() -> int:
 
     out = Path(args.out).resolve()
     if args.check:
-        print(f"sketch       {next(ROOT.glob('*.ino')).name}")
+        print(f"sketch       {SKETCH.name}")
         print(f"version      {VERSION}")
         print(f"release tag  {RELEASE_TAG}")
-        for suffix in ("en", "zh"):
-            print(f"artifact     T2CAN-ws2ch-v{VERSION}-{suffix}.app.bin")
-            print(f"artifact     T2CAN-ws2ch-v{VERSION}-{suffix}.factory.bin")
+        for suffix in LANGS.values():
+            ota, full = artifact_names(suffix)
+            print(f"artifact     {ota}")
+            print(f"artifact     {full}  (16 MiB, from the core's merged.bin)")
         print(f"image proof  {REQUIRED_STRINGS[-1].decode()}")
         print(f"output dir   {out}")
         return 0
 
     cli = find_arduino_cli(args.arduino_cli)
-    esptool = find_esptool(args.esptool)
-    boot_app0 = find_boot_app0(args.boot_app0)
     out.mkdir(parents=True, exist_ok=True)
 
     work = Path(tempfile.mkdtemp(prefix="t2can-build-"))
@@ -267,19 +236,27 @@ def main() -> int:
         "app_partition": "0x10000 (3MB, dual OTA)", "files": {},
         }
 
-    for lang in ("en", "zh-CN"):
-        app = compile_variant(lang, headers[lang], cli, work, args.jobs)
-        verify_image(app.parent, app)
-        suffix = "zh" if lang == "zh-CN" else "en"
-        app_dest = out / f"T2CAN-ws2ch-v{VERSION}-{suffix}.app.bin"
-        factory_dest = out / f"T2CAN-ws2ch-v{VERSION}-{suffix}.factory.bin"
-        shutil.copyfile(app, app_dest)
-        merge_factory(lang, app, esptool, out, boot_app0, factory_dest)
-        for f in (app_dest, factory_dest):
-            manifest["files"][f.name] = {
-                "bytes": f.stat().st_size, "sha256": sha256(f),
-                "purpose": ("网页 OTA / Upload firmware" if f is app_dest else "首次烧录或救砖 / First flash or recovery (0x0)"),
-                "offset": (APP_OFFSET if f is app_dest else "0x0"),
+    for lang, suffix in LANGS.items():
+        app, build = compile_variant(lang, headers[lang], cli, work, args.jobs)
+        verify_image(build, app)
+
+        merged = build / f"{STEM}.ino.merged.bin"
+        if not merged.is_file():
+            raise SystemExit(f"{lang}: {merged.name} missing — the installed esp32 core does not merge "
+                             "binaries (recipe.hooks.objcopy.postobjcopy.3)")
+        ota_name, full_name = artifact_names(suffix)
+        ota_dest = out / ota_name
+        full_dest = out / full_name
+        shutil.copyfile(app, ota_dest)
+        shutil.copyfile(merged, full_dest)
+        verify_factory(full_dest)
+
+        for path, purpose, offset in (
+            (ota_dest, "网页 OTA / Upload firmware", APP_OFFSET),
+            (full_dest, "首次烧录或救砖 / First flash or recovery (0x0)", "0x0"),
+        ):
+            manifest["files"][path.name] = {
+                "bytes": path.stat().st_size, "sha256": sha256(path), "purpose": purpose, "offset": offset,
                 }
 
     manifest_path = out / "manifest.json"
@@ -289,7 +266,7 @@ def main() -> int:
     # therefore what the browser installer can reach. Skipping this used to leave
     # docs/bin/ pointing at whatever image had been copied there by hand.
     run([
-            sys.executable, ROOT / "tools" / "sync_installer.py", "--dist", str(out), "--version", VERSION,
+            sys.executable, TOOLS / "sync_installer.py", "--version", VERSION, "--tag", RELEASE_TAG,
         ], )
 
     print(json.dumps(manifest, indent=2))

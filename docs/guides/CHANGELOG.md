@@ -1,5 +1,25 @@
 # 变更记录
 
+## ws2ch-1.0
+
+版本号从 `v3.30.3-ws2can.0` 换成板卡+计数的 `ws2ch-1.0`，固件行为不变。
+
+### 版本号
+- `#define FW_VERSION "ws2ch-1.0"`，不再带 `v` 前缀；`release.py`、`sync_installer.py`、
+  `build_demo_preview.py` 的解析正则都接受可选的 `v`。
+- git tag、`Final-Build/manifest.json` 的 `tag` 和站点 `version` 都直接取 `FW_VERSION`，不再拼 `v`。
+- 根目录 sketch 仍叫 `T2CAN-Universal-v3.30.3.ino`；产物名里那一段 `.ws2ch.` 换成完整版本号，
+  现在是 `T2CAN-Universal-v3.30.3.ws2ch-1.0.<lang>.{OTA,FULLFLASH.merged}.bin`。
+
+### 刷机页不再从仓库取镜像
+- `docs/manifest-*.json` 的 `parts[].path` 改为指向 GitHub Release 的绝对 URL，
+  16 MiB 镜像不再进 git；`docs/bin/*.bin` 已从索引移除并加入 `.gitignore`。
+- 本地离线调试用 `python3 tools/sync_installer.py --local`，它会临时把镜像写回 `docs/bin/`。
+- ESP Web Tools 允许绝对 URL，但要求资产可跨域读取：首次上线需在浏览器控制台确认没有 CORS 报错。
+
+### 控制台
+- 系统设置移除“上游项目”和“上游 Discord”两条外链，只保留源代码与固件下载。
+
 ## v3.30.3-ws2can.0
 
 固件行为与 `v3.30.3-ws2ch.3` 完全一致，**只改版本号的来源与命名**。
