@@ -8,3 +8,5 @@ dist/
 venv/
 .venv/
 docs/bin/*.bin
+.DS_Store
+

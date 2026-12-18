@@ -4268,7 +4268,7 @@ static void httpServiceModeSend() {
 // Battery preheat (Actions tab).
 //
 // The field names below are the contract the tab reads; see
-// docs/actions_tab/docs/guides/README.md. Adding fields is safe,
+// docs/guides/README.zh-CN.md. Adding fields is safe,
 // renaming any of them breaks the tab silently.
 // ===========================================================================
 static String preheatStatsToJson() {
